@@ -79,7 +79,6 @@
   @media(min-width:2300px) and (min-height:1100px){:root{--pz:1.3}}
   /* the review results stay at their original size so the summary fits on screen */
   #tab-review{zoom:calc(1 / var(--pz))}
-  #tab-review:has(#reviewList:not(:empty)) > p{display:none} /* hint only until a game is scanned */
   /* stack on narrow screens */
   @media(max-width:980px){
     .wrap{flex-direction:column;align-items:center}
@@ -337,6 +336,114 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
 .op-prog div{height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .3s}
 .op-sofar{font-family:ui-monospace,Consolas,monospace;min-height:16px}
 .op-status{font-size:14px;margin:8px 0 10px;min-height:22px}
+/* ---- UI rebuild: five tabs, home, one-line engine, pinned phone board ---- */
+.subtabs{display:flex;gap:4px;margin:-4px 0 12px;border-bottom:1px solid var(--border)}
+.subtabs[hidden]{display:none}
+.subtabs button{flex:1;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:9px 4px;cursor:pointer}
+.subtabs button:hover{color:var(--text)}
+.subtabs button.active{color:var(--text);border-bottom-color:var(--accent)}
+/* engine: one line (the rest lives in Settings) — Board and Review only */
+#analysisBox{padding:8px 10px;margin:0 0 10px}
+.eng-line{display:flex;align-items:center;gap:8px;min-width:0}
+.eng-main{flex:0 0 auto;white-space:nowrap}
+#pvText{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eng-gear{flex:0 0 auto;background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:8px;display:flex}
+.eng-gear:hover{color:var(--text);background:var(--field)}
+.eng-gear svg{width:18px;height:18px}
+#judgeText{margin-top:4px} #judgeText:empty{display:none}
+body:not([data-tab=play]):not([data-tab=review]) #analysisBox{display:none}
+body[data-tab=home] .nav,body[data-tab=chesscom] .nav,body[data-tab=history] .nav,
+body[data-tab=home] #returnGame,body[data-tab=chesscom] #returnGame,body[data-tab=history] #returnGame{display:none!important}
+.nav{margin:0 0 12px}
+.nav button{display:flex;align-items:center;justify-content:center;color:var(--text)}
+.nav button svg{width:20px;height:20px}
+.nav button:hover{color:#fff}
+.nav #navDraw{flex:0 0 44px}
+.nav #navDraw.on{background:var(--grad);border-color:transparent;color:#fff}
+.set-engine{gap:14px}
+.sheet.set-sheet{max-height:92vh;overflow-y:auto}
+.sheet .credits{text-align:left;padding:0;line-height:1.7}
+#bkMsg{margin-top:8px;line-height:1.5}
+#bkMsg .row{margin-top:6px}
+#reviewList{max-height:none;overflow:visible;margin-top:10px}
+#reviewTop:empty{display:none}
+#reviewEmpty{display:grid;gap:8px;margin-bottom:6px}
+#reviewEmpty .btn{margin:0;width:100%}
+#reviewEmpty[hidden],#scanRow[hidden],#tab-review.done #scanRow{display:none}
+/* promotion picker */
+#promo{position:absolute;inset:0;z-index:20;background:#0007;border-radius:12px}
+.promo-col{position:absolute;display:flex;box-shadow:0 8px 24px #000a;border-radius:10px;overflow:hidden}
+.promo-col button{width:100%;border:none;background:#f3f0ff center/86% no-repeat;cursor:pointer;padding:0}
+.promo-col button:hover{background-color:#ffd9e6}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:990;background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:600;box-shadow:0 8px 30px #000a;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:min(92vw,420px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* home */
+.home{display:grid;gap:10px}
+.hm-hero{background:var(--card-grad,var(--panel2));border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:8px}
+.hm-hero h2{margin:0;font-size:19px;line-height:1.25}
+.hm-hero p{margin:0}
+.hm-hero input{font-family:inherit;font-size:15px;padding:11px 12px}
+.hm-hero .btn{margin:0;padding:12px;font-size:15px}
+.hm-links{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
+.hm-links button{background:none;border:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 2px;text-decoration:underline}
+.hm-links button:hover{color:var(--text)}
+.hm-card{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:14px;
+  padding:12px 14px;color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .12s;min-width:0}
+.hm-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hm-card.hot{border-color:var(--accent)}
+.hm-card>div{flex:1;min-width:0}
+.hm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hm-k{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.hm-v{font-size:24px;font-weight:800;line-height:1.2}
+.hm-t{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-s{font-size:12px;color:var(--muted);line-height:1.4}
+.hm-chev{flex:0 0 auto;color:var(--muted);font-size:22px}
+.hm-bar{height:6px;border-radius:99px;background:var(--field);overflow:hidden;margin-top:7px}
+.hm-bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.home>.btn{margin:0;padding:12px;font-size:14.5px}
+/* desktop: the panel is as tall as the screen; its content scrolls inside, the page does not */
+@media(min-width:981px){
+  .panel{display:flex;flex-direction:column;max-height:calc((100vh - var(--hdr) - 36px) / var(--pz))}
+  .panel>*{flex:0 0 auto}
+  .tabpane.active{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+  #tab-review.active{display:flex;flex-direction:column;overflow:hidden}
+  #tab-review.active>*{flex:0 0 auto}
+  #tab-review.active>#reviewList{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding-right:4px}
+  #reviewTop .acc-box{margin-top:8px}
+}
+/* phones */
+@media(max-width:640px){
+  :root{--mh:calc(49px + max(12px, env(safe-area-inset-top)))}
+  .tabs button{font-size:11px}
+  .stage{flex-direction:column;align-items:center;gap:8px;width:100%}
+  .stage #analysisBox{width:100%;margin:0}
+  body[data-tab=home] .stage,body[data-tab=chesscom] .stage,body[data-tab=history] .stage{display:none}
+  /* review: the board (a little smaller) and the engine line stay put, the report scrolls under them */
+  body[data-tab=review] .stage{position:sticky;top:var(--mh);z-index:40;align-self:stretch;width:auto;margin:-10px -10px 0;padding:8px 10px;
+    background:var(--bg);box-shadow:0 6px 14px -8px #000c}
+  body[data-tab=review] .left{--bsize:min(calc(100vw - 52px), 36vh)}
+  /* step buttons: always in reach, just above the tab bar */
+  .nav{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:59;margin:0;padding:6px 8px;gap:6px;
+    background:var(--navbar-bg);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+  .nav button{height:44px;padding:0}
+  .nav button svg{width:22px;height:22px}
+  body{padding-bottom:calc(122px + env(safe-area-inset-bottom))}
+  body[data-tab=home],body[data-tab=chesscom],body[data-tab=history]{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(132px + env(safe-area-inset-bottom))}
+  /* thumbs: nothing tappable under 44px, nothing written under 11px */
+  button.btn,.subtabs button,.hist-views button,.op-chips button{min-height:44px}
+  select,input[type=text]{min-height:44px;font-size:16px}
+  .small{font-size:12.5px}
+  .moves .mv{padding:7px 8px;font-size:14px;margin:2px 1px}
+  .moves .num{font-size:12px}
+  details.more summary{padding:8px 0}
+  .eng-gear{padding:11px;margin:-7px -6px -7px 0}
+  .fav-star,.hist-del{min-width:40px;min-height:40px}
+  .op-side{font-size:11px}
+}
 @media(min-width:1300px){
   header{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;
     padding-left:max(30px,env(safe-area-inset-left));padding-right:max(30px,env(safe-area-inset-right))}
@@ -350,7 +457,7 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
         background:var(--navbar-bg);backdrop-filter:blur(10px);border-top:1px solid var(--border);gap:2px}
-  .tabs button{flex-direction:column;gap:2px;padding:6px 1px;font-size:9.5px;border-radius:10px}
+  .tabs button{flex-direction:column;gap:2px;padding:6px 1px;font-size:11px;border-radius:10px}
   .tabs .ti{width:22px;height:22px}
   .tabs button.active{box-shadow:none}
   header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:8px}
@@ -421,7 +528,7 @@ button.btn.fav-btn.on{color:#f5c84e;border-color:#f5c84e88}
 .pawnzo-face{width:46px;height:46px;flex:0 0 auto;display:block;user-select:none}
 .pv-bubble{position:relative;background:#fff;color:#1b1638;border-radius:14px;padding:7px 11px;font-size:13px;font-weight:600;line-height:1.35}
 .pv-bubble::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#fff}
-.pv-name{font-size:9.5px;font-weight:800;color:var(--accent);letter-spacing:.7px;margin-bottom:1px}
+.pv-name{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.7px;margin-bottom:1px}
 .pawnzo-verdict{display:flex;align-items:center;gap:9px;margin:0 0 10px;cursor:pointer;
   background:var(--card-grad);border:1px solid var(--border);border-radius:14px;padding:7px 9px}
 .pawnzo-verdict .pawnzo-face{width:50px;height:50px}
@@ -507,7 +614,7 @@ button.btn.fav-btn.on{color:#f5c84e;border-color:#f5c84e88}
 .ar-bg{fill:none;stroke:var(--ring-track,#ffffff14);stroke-width:7}
 .ar-fg{fill:none;stroke-width:7;stroke-linecap:round}
 .ar-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
-.ar-txt b{font-size:18px;font-weight:800} .ar-txt small{font-size:9.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.ar-txt b{font-size:18px;font-weight:800} .ar-txt small{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
 .acc-ring+.acc-elo{margin-top:4px}
 /* king in check: pulsing red ring */
 .sq.in-check::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:none;
@@ -584,7 +691,7 @@ header h1{margin-right:auto}
 *::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
-<body>
+<body data-tab="home">
 <header>
   <h1><img class="logo-img" src="logo.svg" alt="" width="34" height="34"> <span class="logo-text">Clown Analyzer</span></h1>
   <span class="status" id="engineStatus">Loading engine…</span>
@@ -608,46 +715,39 @@ header h1{margin-right:auto}
   <div class="panel">
     <nav class="tabs">
       <!-- icons: Tabler (MIT) — https://tabler.io/icons -->
-      <button data-tab="play" class="active"><svg class="ti" viewBox="0 0 24 24"><path d="M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8"/><path d="M9 3l1 3l-3.491 2.148a1 1 0 0 0 .524 1.852h2.967l-2.073 6h7.961l.112 -5c0 -3 -1.09 -5.983 -4 -7c-1.94 -.678 -2.94 -1.011 -3 -1"/></svg><span class="tl">Play</span></button>
-      <button data-tab="chesscom"><svg class="ti" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"/></svg><span class="tl">Import</span></button>
-      <button data-tab="review"><svg class="ti" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M20 18v3"/><path d="M16 16v5"/><path d="M12 13v8"/><path d="M8 16v5"/><path d="M3 11c6 0 5 -5 9 -5s3 5 9 5"/></svg><span class="tl">Review</span></button>
+      <button data-tab="home" class="active"><svg class="ti" viewBox="0 0 24 24"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg><span class="tl">Home</span></button>
+      <button data-tab="games"><svg class="ti" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M20 18v3"/><path d="M16 16v5"/><path d="M12 13v8"/><path d="M8 16v5"/><path d="M3 11c6 0 5 -5 9 -5s3 5 9 5"/></svg><span class="tl">Games</span></button>
       <button data-tab="puzzles"><svg class="ti" viewBox="0 0 24 24"><path d="M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1"/></svg><span class="tl">Puzzles</span></button>
       <button data-tab="openings"><svg class="ti" viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg><span class="tl">Openings</span></button>
-      <button data-tab="history"><svg class="ti" viewBox="0 0 24 24"><path d="M12 8l0 4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg><span class="tl">History</span></button>
+      <button data-tab="play"><svg class="ti" viewBox="0 0 24 24"><path d="M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8"/><path d="M9 3l1 3l-3.491 2.148a1 1 0 0 0 .524 1.852h2.967l-2.073 6h7.961l.112 -5c0 -3 -1.09 -5.983 -4 -7c-1.94 -.678 -2.94 -1.011 -3 -1"/></svg><span class="tl">Board</span></button>
     </nav>
-
-    <!-- analysis (always visible) -->
-    <div class="bestmove" id="analysisBox">
-      <div>Engine: <b id="bestText">—</b> <span id="depthText" class="small"></span></div>
-      <div id="pvText" class="small" style="margin-top:4px"></div>
-      <div id="judgeText" class="small" style="margin-top:4px"></div>
+    <div class="subtabs" id="gamesSub" hidden>
+      <button data-sub="chesscom">Import</button><button data-sub="review">Review</button><button data-sub="history">History</button>
     </div>
-    <div class="row">
-      <label class="small">Depth
-        <select id="depthSel">
-          <option>15</option><option selected>18</option><option>20</option><option>22</option><option>25</option>
-        </select>
-      </label>
-      <label class="small"><input type="checkbox" id="autoAnalyze" checked> Auto-analyze</label>
-      <label class="small" title="How many engine moves to draw. Clearly weaker moves are never drawn, so you may see fewer.">Arrows
-        <select id="arrowCount">
-          <option value="0">Off</option><option value="1">1 (best)</option><option value="2">2</option>
-          <option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
-        </select>
-      </label>
+
+    <!-- engine: one line on Board and Review (depth, auto-analyse and arrows are in Settings) -->
+    <div class="bestmove" id="analysisBox">
+      <div class="eng-line"><span class="eng-main">Engine: <b id="bestText">—</b> <span id="depthText" class="small"></span></span>
+        <span id="pvText" class="small"></span>
+        <button class="eng-gear" id="engSet" title="Engine settings — depth, arrows" aria-label="Engine settings"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/></svg></button></div>
+      <div id="judgeText" class="small"></div>
     </div>
 
     <div class="nav">
-      <button id="navStart" title="Start">⏮</button>
-      <button id="navPrev" title="Previous">◀</button>
-      <button id="navNext" title="Next">▶</button>
-      <button id="navEnd" title="End">⏭</button>
-      <button id="navFlip" title="Flip board">⟳</button>
+      <button id="navStart" title="Start" aria-label="First move"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M20 5v14l-12 -7z"/><path d="M4 5l0 14"/></svg></button>
+      <button id="navPrev" title="Previous" aria-label="Previous move"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></svg></button>
+      <button id="navNext" title="Next" aria-label="Next move"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></button>
+      <button id="navEnd" title="End" aria-label="Last move"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 5v14l12 -7z"/><path d="M20 5l0 14"/></svg></button>
+      <button id="navFlip" title="Flip board" aria-label="Flip board"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M7 3l0 18"/><path d="M10 6l-3 -3l-3 3"/><path d="M20 18l-3 3l-3 -3"/><path d="M17 21l0 -18"/></svg></button>
+      <button id="navDraw" title="Draw arrows and mark squares by dragging (right-click does the same with a mouse)" aria-label="Draw on the board" aria-pressed="false"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg></button>
     </div>
     <button class="btn" id="returnGame" style="display:none;width:100%;margin:-4px 0 10px">↩ Return to game</button>
 
-    <!-- PLAY -->
-    <div class="tabpane active" id="tab-play">
+    <!-- HOME -->
+    <div class="tabpane active" id="tab-home"><div class="home" id="homeBox"></div></div>
+
+    <!-- BOARD -->
+    <div class="tabpane" id="tab-play">
       <p class="small">Drag a piece or tap it then its destination. Every move you try gets judged by the engine.</p>
       <button class="btn sec" id="newGame">New game</button>
       <button class="btn sec" id="undoMove">Undo</button>
@@ -686,14 +786,20 @@ header h1{margin-right:auto}
 
     <!-- REVIEW -->
     <div class="tabpane" id="tab-review">
-      <p class="small">Load a game from the <b>Import</b> tab first, then scan it. Each move gets a quality badge (shown on the board too).</p>
-      <label class="small">Scan depth
+      <div id="reviewEmpty">
+        <p class="small" style="margin:0 0 2px">No game loaded yet. Pick one and every move gets a quality badge, on the board too.</p>
+        <button class="btn" data-go="fetch">Import my games</button>
+        <button class="btn sec" data-go="pgn">Paste a PGN</button>
+        <button class="btn sec" data-go="famous">Try a famous game</button>
+      </div>
+      <div id="scanRow" hidden><label class="small">Scan depth
         <select id="reviewDepth"><option value="14">14 (fast)</option><option value="16" selected>16 (balanced)</option><option value="20">20 (deep)</option><option value="25">25 (max)</option></select>
       </label>
-      <button class="btn" id="runReview">Scan game</button>
+      <button class="btn" id="runReview">Scan game</button></div>
       <div id="progress"><div id="progressbar"></div></div>
       <div id="scanPawnzo" hidden></div>
-      <div class="moves" id="reviewList" style="max-height:none;overflow:visible;margin-top:10px"></div>
+      <div id="reviewTop"></div>
+      <div class="moves" id="reviewList"></div>
     </div>
 
     <!-- PUZZLES -->
@@ -763,6 +869,37 @@ header h1{margin-right:auto}
     <div class="set-title">BOARD <span class="set-note">— each app colour remembers its own board</span></div><div class="set-grid" id="setBoard"></div>
     <div class="set-title">PIECES</div><div class="set-grid" id="setPieces"></div>
     <div class="set-title">PAWNZO &amp; CELEBRATIONS</div><div class="set-toggles" id="setPawnzo"></div>
+    <div class="set-title" id="setEngineT">ENGINE</div>
+    <div class="row set-engine">
+    <label class="small">Depth
+      <select id="depthSel">
+        <option>15</option><option selected>18</option><option>20</option><option>22</option><option>25</option>
+      </select>
+    </label>
+    <label class="small"><input type="checkbox" id="autoAnalyze" checked> Auto-analyze</label>
+    <label class="small" title="How many engine moves to draw. Clearly weaker moves are never drawn, so you may see fewer.">Arrows
+      <select id="arrowCount">
+        <option value="0">Off</option><option value="1">1 (best)</option><option value="2">2</option>
+        <option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+      </select>
+    </label>
+    </div>
+    <div class="set-title">YOUR DATA <span class="set-note">— history, favourites, stickers and ratings live on this device only</span></div>
+    <div class="row"><button class="btn sec" id="bkSave" style="margin:0">Save a backup</button><button class="btn sec" id="bkLoad" style="margin:0">Restore a backup</button><button class="btn sec" id="bkPaste" style="margin:0">Paste a backup</button>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden></div>
+    <div id="bkMsg" class="small"></div>
+    <div class="set-title">ABOUT</div>
+    <div class="credits">
+  Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPL)
+  · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a>
+  · Game data via Chess.com &amp; Lichess public APIs
+  · Openings: <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">lichess chess-openings</a> (CC0)
+  · Puzzles: <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess puzzle database</a> (CC0)
+  · <a href="pieces/LICENSES.md" target="_blank" rel="noopener">Piece sets</a> from Lichess (GPL / MIT / Apache / CC BY / CC0)
+  · Icons: <a href="https://tabler.io/icons" target="_blank" rel="noopener">Tabler</a> (MIT)
+  · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+  <span id="adPrivacyWrap" style="display:none">· <a href="#" id="adPrivacy">Ad privacy choices</a></span>
+    </div>
   </div>
 </div>
 
@@ -786,17 +923,7 @@ header h1{margin-right:auto}
   </div>
 </div>
 
-<footer class="credits">
-  Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPL)
-  · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a>
-  · Game data via Chess.com &amp; Lichess public APIs
-  · Openings: <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">lichess chess-openings</a> (CC0)
-  · Puzzles: <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess puzzle database</a> (CC0)
-  · <a href="pieces/LICENSES.md" target="_blank" rel="noopener">Piece sets</a> from Lichess (GPL / MIT / Apache / CC BY / CC0)
-  · Icons: <a href="https://tabler.io/icons" target="_blank" rel="noopener">Tabler</a> (MIT)
-  · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
-  <span id="adPrivacyWrap" style="display:none">· <a href="#" id="adPrivacy">Ad privacy choices</a></span>
-</footer>
+
 
 <script src="config.js"></script>
 <script src="chess.min.js"></script>
@@ -1365,6 +1492,7 @@ let drag=null; // {from, startX, startY, clone, srcPiece, cell, moved}
 function tryMove(from,to,noAnim){
   const mv=game.moves({square:from,verbose:true}).find(m=>m.to===to);
   if(!mv)return false;
+  if(mv.flags.includes('p')&&!promoChoice){ askPromo(from,to); return false; } // pick the piece first, then come back here
   if(puzzleMode&&!puzzleMode.solved) return puzzleTry(mv,noAnim); // puzzle rules apply
   if(opMode&&!opMode.done) return openingTry(mv,noAnim); // practising an opening line
   if(puzzleMode) puzzleMode.view=null; // solved: exploring from the viewed position starts a new line
@@ -1377,7 +1505,7 @@ function tryMove(from,to,noAnim){
   const hist=game.history({verbose:true});
   const prevMv=hist.length?hist[hist.length-1]:null;
   let promo;
-  if(mv.flags.includes('p')){promo=(prompt('Promote to (q,r,b,n)?','q')||'q').toLowerCase();}
+  if(mv.flags.includes('p')){promo=promoChoice||'q';}
   const made=game.move({from,to,promotion:promo||'q'});
   sfxFor(made);
   if(window.NativeBridge)NativeBridge.haptic(made.captured?'medium':'light');
@@ -1468,7 +1596,7 @@ function paintMarks(){
 }
 document.querySelector('.boardbox').addEventListener('contextmenu',e=>e.preventDefault()); // right-click is for drawing
 function onSquarePointerDown(e,sq){
-  if(e.button===2){ startMark(e,sq); return; }               // right button: draw
+  if(e.button===2||drawMode){ startMark(e,sq); return; }                      // right button: draw
   if(e.button===undefined||e.button===0) clearMarks();       // a left click wipes your drawings (like chess.com)
   if(e.button!==undefined && e.button!==0)return; // left button / touch only
   if(loadedMode) loadedMode=false; // start interacting => leave nav mode at current pos
@@ -1871,7 +1999,7 @@ function puzzleTry(mv,noAnim){
   if(puzzleMode.view!=null){ pzToLive(); return true; } // looking at an earlier move → back to the puzzle first
   clearArrow();
   let promo;
-  if(mv.flags.includes('p')){promo=(prompt('Promote to (q,r,b,n)?','q')||'q').toLowerCase();}
+  if(mv.flags.includes('p')){promo=promoChoice||'q';}
   const uci=mv.from+mv.to+(promo||'');
   const want=puzzleMode.solution[puzzleMode.idx]||'';
   let ok = uci===want || (!promo && want.length===4 && uci===want), altMate=false;
@@ -2187,13 +2315,25 @@ document.getElementById('navFlip').onclick=()=>{
 };
 
 /* ---------- Tabs ---------- */
+const GAMES_SUBS=['chesscom','review','history']; // the Games tab holds Import, Review and History
+let gamesSub='chesscom', curTab='home', promoChoice=null, drawMode=false;
 function switchTab(name){
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
+  if(name==='games')name=gamesSub;
+  const main=GAMES_SUBS.includes(name)?'games':name;
+  if(main==='games')gamesSub=name;
+  curTab=name; document.body.dataset.tab=name;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===main));
   document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));
+  document.getElementById('gamesSub').hidden=main!=='games';
+  document.querySelectorAll('#gamesSub button').forEach(x=>x.classList.toggle('active',x.dataset.sub===name));
+  closePromo();
   if(name!=='openings'&&opMode)opQuit(false); // leaving the tab ends an opening practice
   if(name==='openings')opRender();
   if(name==='history')renderHistory();
   if(name==='chesscom')refreshCcStars();
+  if(name==='home')renderHome();
+  if(name==='review')syncReviewEmpty();
+  if(phoneMq.matches)window.scrollTo(0,0);
 }
 function refreshCcStars(){ // a game starred elsewhere shows ★ in the import list too
   if(!ccGames||!ccGames.length)return;
@@ -2231,16 +2371,18 @@ function loadGameFromPgn(pgn){
   if(startFen){ gameMeta.opening=null; gameMeta.eco=null; gameMeta.bookPlies=0; } // custom start: no book
   game.reset(); if(startFen)game.load(startFen);
   ply=0;loadedMode=true;reviewData=null;reviewEvals=null;reviewAccuracy=null;selected=null;excursionPly=null;clearJudge();
-  document.getElementById('reviewList').innerHTML='';
+  document.getElementById('reviewList').innerHTML=''; document.getElementById('reviewTop').innerHTML='';
   render();
   document.getElementById('moveList').innerHTML=renderMoveSpans(fullHistory,0);
   bindMoveSpans(document.getElementById('moveList'));
   gotoPly(fullHistory.length); // jump to end
+  syncReviewEmpty(); document.getElementById('tab-review').classList.remove('done');
   return true;
 }
 document.getElementById('loadPgn').onclick=()=>{
   const pgn=document.getElementById('pgnInput').value.trim();
-  if(!loadGameFromPgn(pgn))alert('Could not parse that PGN.');
+  if(!loadGameFromPgn(pgn)){ toast('Could not parse that PGN.'); return; }
+  switchTab('review');
 };
 
 /* ---------- Game import (Chess.com + Lichess) ---------- */
@@ -2420,9 +2562,10 @@ function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>
 /* ---------- FEN tab ---------- */
 document.getElementById('loadFen').onclick=()=>{
   const fen=document.getElementById('fenInput').value.trim();
-  if(!game.load(fen)){alert('Invalid FEN.');return;}
+  if(!game.load(fen)){toast('Invalid FEN.');return;}
   fullHistory=null;startFen=fen;currentPgn=null;loadedMode=false;selected=null;clearJudge();
   render();rebuildMoveList();triggerAnalysis();
+  switchTab('play');
 };
 document.getElementById('copyFen').onclick=()=>{navigator.clipboard.writeText(game.fen());setStatus('FEN copied');};
 function updateFenOut(){const o=document.getElementById('fenOut');if(o)o.textContent=game.fen();}
@@ -2916,7 +3059,7 @@ function buildReportCard(){
   return c;
 }
 async function shareReport(){
-  if(!reviewData){alert('Run a scan first.');return;}
+  if(!reviewData){toast('Run a scan first.');return;}
   // the poster needs its font and Pawnzo's face loaded before drawing
   try{ await Promise.race([Promise.all([document.fonts.load('46px Righteous'),
     ...Object.values(PAWNZO_IMG).map(i=>i.decode?i.decode().catch(()=>{}):0)]), new Promise(r=>setTimeout(r,1500))]); }catch(e){}
@@ -3034,7 +3177,7 @@ function classify(d){
 /* ---------- Game Review ---------- */
 let reviewRunning=false;
 document.getElementById('runReview').onclick=async()=>{
-  if(!fullHistory||!fullHistory.length){alert('Load a game in the Import tab first.');return;}
+  if(!fullHistory||!fullHistory.length){toast('Load a game first: Games → Import');return;}
   if(reviewRunning)return;
   reviewRunning=true;
   // Pawnzo juggles pawns (from your piece set) and thinks out loud while the engine works
@@ -3160,7 +3303,9 @@ function animateAccRings(root){
 }
 function renderReview(){
   const el=document.getElementById('reviewList');
-  if(!reviewData){el.innerHTML='';return;}
+  const top=document.getElementById('reviewTop');
+  document.getElementById('tab-review').classList.toggle('done',!!(reviewData&&reviewAccuracy)); // scanned: the depth picker folds away
+  if(!reviewData){el.innerHTML='';top.innerHTML='';return;}
   const counts={w:{},b:{}};
   GOOD_ORDER.concat(BAD_ORDER).forEach(c=>{counts.w[c]=0;counts.b[c]=0;});
   for(let i=0;i<fullHistory.length;i++){
@@ -3289,11 +3434,16 @@ function renderReview(){
   }
   const fav=fullHistory&&isFavKey(gameKey(),currentGameId);
   const shareBtn=reviewAccuracy?`<div style="display:flex;gap:8px;margin:0 0 10px">
-    <button class="btn" id="shareBtn" style="flex:1;margin:0">📤 Share report card</button>
+    <button class="btn" id="shareBtn" style="flex:1;margin:0">📤 Share card</button>
+    <button class="btn sec" id="rescanBtn" title="Scan again at another depth" aria-label="Scan again" style="margin:0">↻</button>
+    <button class="btn sec" id="linkBtn" title="Copy a link that opens this game" style="margin:0"${startFen?' hidden':''}>🔗 Link</button>
     <button class="btn sec fav-btn${fav?' on':''}" id="favBtn" title="${fav?'Remove from favorites':'Save to favorites'}">${fav?'★ Saved':'☆ Save'}</button></div>`:'';
   const verdict=reviewAccuracy?pawnzoVerdictHtml():'';
-  el.innerHTML=verdict+accuracy+shareBtn+openingHtml+graphHtml+hlHtml+momentsHtml+table+`<div style="margin-top:6px">${moves}</div>`;
-  bindPawnzoVerdict(); animateAccRings(el);
+  top.innerHTML=accuracy+graphHtml; // stays put on desktop while the rest scrolls
+  el.innerHTML=verdict+shareBtn+openingHtml+hlHtml+momentsHtml+table+`<div style="margin-top:6px">${moves}</div>`;
+  bindPawnzoVerdict(); animateAccRings(top);
+  const lb=document.getElementById('linkBtn'); if(lb)lb.onclick=shareLink;
+  const rb=document.getElementById('rescanBtn'); if(rb)rb.onclick=()=>{ document.getElementById('tab-review').classList.remove('done'); document.getElementById('reviewDepth').focus(); };
   const sb=document.getElementById('shareBtn'); if(sb)sb.onclick=shareReport;
   const fb=document.getElementById('favBtn');
   if(fb)fb.onclick=()=>{
@@ -3354,7 +3504,7 @@ function openFromHistory(h){
     for(const s of h.sans)g.move(s);
     ok=loadGameFromPgn((h.fen?`[SetUp "1"]\n[FEN "${h.fen}"]\n\n`:'')+g.pgn());
   }
-  if(!ok){ alert('Could not reopen this game.'); return; }
+  if(!ok){ toast('Could not reopen this game.'); return; }
   gameMeta=h.meta||gameMeta; reviewAccuracy=h.acc; reviewData=h.data; reviewEvals=h.evals;
   puzzleCands=h.pz||[]; currentMeSide=h.me||null; currentSource=h.src||null; currentGameId=h.id||null;
   flipped=!!h.flipped; paintEvalBar();
@@ -3367,7 +3517,7 @@ const FAV_KEY='favGames_v1';
 function loadFavs(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); }catch(e){ return []; } }
 function storeFavs(list){
   try{ localStorage.setItem(FAV_KEY,JSON.stringify(list)); return true; }
-  catch(e){ alert('Device storage is full — could not save the favorite. Delete a few reviews in History and try again.'); return false; }
+  catch(e){ toast('Device storage is full — could not save the favorite. Delete a few reviews in History and try again.'); return false; }
 }
 function ccGameId(g){ return g._id?(g._source||'chesscom')+':'+g._id:null; }
 function pgnGameKey(pgn){ // same format as gameKey() — matches favorites with saved reviews
@@ -3423,7 +3573,7 @@ function openFavorite(f){
   let pgn=f.pgn;
   if(!pgn&&f.sans){ const g=new Chess(); if(f.fen)g.load(f.fen); for(const s of f.sans)g.move(s);
     pgn=(f.fen?`[SetUp "1"]\n[FEN "${f.fen}"]\n\n`:'')+g.pgn(); }
-  if(!loadGameFromPgn(pgn)){ alert('Could not open this game.'); return; }
+  if(!loadGameFromPgn(pgn)){ toast('Could not open this game.'); return; }
   currentMeSide=f.me||null; currentSource=f.src||null; currentGameId=f.id||null;
   if(!!f.flipped!==flipped){ flipped=!!f.flipped; render(); paintEvalBar(); }
   switchTab('review');
@@ -3557,7 +3707,7 @@ function showStickerToast(){
   funSound('chime'); setTimeout(()=>neonBurstAt(el.querySelector('.tix'),70),120);
   const done=()=>{ if(!el.isConnected)return; el.classList.add('out'); setTimeout(()=>{ el.remove(); stickerQueue.shift(); showStickerToast(); },300); };
   el.onclick=done; setTimeout(done,3600);
-  if(document.querySelector('.tabs button.active')?.dataset.tab==='history')renderHistory();
+  if(curTab==='history')renderHistory();
 }
 /* checks — called after a review of YOUR game, after a rated puzzle, and after starring a game */
 function stickersAfterReview(){
@@ -3947,7 +4097,7 @@ function opStartPractice(side,row){
   opMode={row,sans:row.sans,idx:0,side,busy:false,miss:0,hints:0,hintStep:0,wrongHere:0,done:false};
   game.reset(); fullHistory=null; startFen=null; currentPgn=null; currentGameId=null; currentMeSide=null; loadedMode=false; selected=null;
   reviewData=null; reviewEvals=null; reviewAccuracy=null; excursionPly=null; pzBadge=null; clearJudge(); clearMarks();
-  document.getElementById('reviewList').innerHTML='';
+  document.getElementById('reviewList').innerHTML=''; document.getElementById('reviewTop').innerHTML='';
   flipped=side==='b';
   render(); rebuildMoveList(); paintEvalBar(); triggerAnalysis(); // (practice: stops the engine and clears its arrows)
   opRender();
@@ -4061,6 +4211,209 @@ function opQuit(back){ // leave practice; back: return to the line's page
   });
 })();
 
+/* ---------- small helpers: toast, promotion picker, touch drawing ---------- */
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+  t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2800);
+  console.log('[toast] '+msg);
+}
+function closePromo(){ const p=document.getElementById('promo'); if(p)p.remove(); }
+function askPromo(from,to){ // four piece buttons on the promotion square; a tap anywhere else cancels
+  closePromo();
+  const box=document.querySelector('.boardbox'), cell=boardEl.querySelector(`[data-sq="${to}"]`); if(!cell)return;
+  const br=box.getBoundingClientRect(), cr=cell.getBoundingClientRect(), color=game.turn();
+  const down=(cr.top-br.top)<br.height/2, NAME={q:'Queen',n:'Knight',r:'Rook',b:'Bishop'};
+  const wrap=document.createElement('div'); wrap.id='promo';
+  wrap.innerHTML=`<div class="promo-col" style="left:${cr.left-br.left}px;${down?'top':'bottom'}:${down?cr.top-br.top:br.bottom-cr.bottom}px;width:${cr.width}px;flex-direction:${down?'column':'column-reverse'}">`+
+    ['q','n','r','b'].map(p=>`<button data-p="${p}" aria-label="${NAME[p]}" title="${NAME[p]}" style="height:${cr.width}px;background-image:url('${pieceSrc(color,p)}')"></button>`).join('')+'</div>';
+  wrap.addEventListener('pointerdown',e=>e.stopPropagation());
+  wrap.onclick=e=>{
+    const b=e.target.closest('button[data-p]'); closePromo();
+    if(b){ promoChoice=b.dataset.p; try{ tryMove(from,to,true); } finally{ promoChoice=null; } }
+    else { selected=null; render(); }
+  };
+  box.appendChild(wrap);
+}
+document.getElementById('navDraw').onclick=e=>{
+  drawMode=!drawMode; e.currentTarget.classList.toggle('on',drawMode); e.currentTarget.setAttribute('aria-pressed',drawMode);
+  if(!drawMode)clearMarks();
+  toast(drawMode?'Drawing on — drag for an arrow, tap a square to mark it':'Drawing off');
+};
+document.getElementById('engSet').onclick=()=>{
+  document.getElementById('settings').hidden=false; renderSettings();
+  document.getElementById('setEngineT').scrollIntoView({block:'start'});
+};
+/* the engine line sits under the board on phones (so it stays with the pinned board), in the panel otherwise */
+const phoneMq=matchMedia('(max-width:640px)');
+function placeEngine(){
+  const box=document.getElementById('analysisBox');
+  if(phoneMq.matches)document.querySelector('.stage').appendChild(box);
+  else document.querySelector('.panel').insertBefore(box,document.querySelector('.panel .nav'));
+}
+phoneMq.addEventListener('change',placeEngine); placeEngine();
+
+/* ---------- Review: empty state ---------- */
+const FAMOUS_PGN=`[Event "A night at the opera"]
+[Site "Paris"]
+[Date "1858.??.??"]
+[White "Paul Morphy"]
+[Black "Duke Karl / Count Isouard"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
+function syncReviewEmpty(){
+  const has=!!(fullHistory&&fullHistory.length);
+  document.getElementById('reviewEmpty').hidden=has;
+  document.getElementById('scanRow').hidden=!has;
+}
+function whenEngineReady(fn){ let n=0; const t=setInterval(()=>{ if(engineReady){ clearInterval(t); fn(); } else if(++n>80)clearInterval(t); },250); }
+function tryFamousGame(){
+  if(puzzleMode)document.getElementById('pzExit').click();
+  if(!loadGameFromPgn(FAMOUS_PGN))return;
+  if(flipped){ flipped=false; render(); paintEvalBar(); }
+  switchTab('review');
+  whenEngineReady(()=>document.getElementById('runReview').click());
+}
+function goImport(focus){
+  switchTab('chesscom');
+  if(focus==='pgn'){ const d=document.getElementById('pgnInput').closest('details'); d.open=true; document.getElementById('pgnInput').focus(); d.scrollIntoView({block:'center'}); }
+  else if(focus==='lichess')document.getElementById('ccUserLi').focus();
+  else if(focus==='fetch'){
+    const has=document.getElementById('ccUserCc').value.trim()||document.getElementById('ccUserLi').value.trim();
+    if(has&&!ccGames.length)document.getElementById('ccFetch').click();
+    else if(!has)document.getElementById('ccUserCc').focus();
+  }
+}
+document.getElementById('reviewEmpty').onclick=e=>{
+  const b=e.target.closest('button[data-go]'); if(!b)return;
+  if(b.dataset.go==='famous')tryFamousGame(); else goImport(b.dataset.go);
+};
+document.querySelectorAll('#gamesSub button').forEach(b=>b.onclick=()=>switchTab(b.dataset.sub));
+
+/* ---------- Home ---------- */
+function renderHome(){
+  const box=document.getElementById('homeBox'), list=loadHistory(), pz=pzProfile(), esc2=esc;
+  const saved=document.getElementById('ccUserCc').value.trim()||document.getElementById('ccUserLi').value.trim();
+  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5), op=OP_POPULAR[day%OP_POPULAR.length];
+  const got=Object.keys(stickerStore().got).length, total=STICKERS.length;
+  let top;
+  if(list.length){
+    const h=list[0], m=h.meta||{}, a=h.acc||{};
+    const title=(m.white||m.black)?`${esc2(m.white||'?')} vs ${esc2(m.black||'?')}`:'Your game';
+    const mine=h.me&&a[h.me]!=null?`your accuracy ${a[h.me].toFixed(0)}%`:(a.w!=null&&a.b!=null?`accuracy ${a.w.toFixed(0)}% / ${a.b.toFixed(0)}%`:'');
+    const sub=[new Date(h.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'}),mine,m.opening?esc2(m.opening):null].filter(Boolean).join(' · ');
+    top=`<button class="hm-card hot" data-go="continue"><div><div class="hm-k">Last review</div><div class="hm-t">${title}</div><div class="hm-s">${sub}</div></div><span class="hm-chev">›</span></button>
+      <button class="btn" data-go="fetch">Review a new game</button>`;
+  } else {
+    top=`<div class="hm-hero"><h2>How many Clown moves did you play?</h2>
+      <p class="small">Free game review: accuracy, mistakes and the moments that decided the game.</p>
+      <input type="text" id="hmUser" placeholder="Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc2(document.getElementById('ccUserCc').value).replace(/"/g,'&quot;')}">
+      <button class="btn" data-go="hero">Get my free review</button>
+      <div class="hm-links"><button data-go="lichess">Lichess instead</button><button data-go="pgn">Paste a PGN</button><button data-go="famous">Try a famous game</button></div></div>`;
+  }
+  box.innerHTML=pawnzoNote('happy',list.length?'Welcome back. The ring is ready when you are.':(saved?'Your seat is saved. Shall we look at a game?':'Step right up! Give me a username and I will tell you how the show went.'))+top+
+    `<div class="hm-row">
+      <button class="hm-card" data-go="puzzles"><div><div class="hm-k">Puzzle rating</div><div class="hm-v">${pz.rating}</div><div class="hm-s">${pz.solved} solved</div></div></button>
+      <button class="hm-card" data-go="puzzles"><div><div class="hm-k">Streak</div><div class="hm-v">🔥 ${pz.streak}</div><div class="hm-s">best ${pz.best}</div></div></button>
+    </div>
+    <button class="hm-card" data-go="opening" data-fam="${esc2(op[0])}"><div><div class="hm-k">Opening of the day</div><div class="hm-t">${esc2(op[0])}</div><div class="hm-s">${esc2(op[2])}</div></div><span class="hm-chev">›</span></button>
+    <button class="hm-card" data-go="stickers"><div><div class="hm-k">Stickers</div><div class="hm-t">${got} of ${total} collected</div><div class="hm-bar"><i style="width:${(got/total*100).toFixed(0)}%"></i></div></div><span class="hm-chev">›</span></button>`;
+  const u=document.getElementById('hmUser');
+  if(u)u.onkeydown=e=>{ if(e.key==='Enter')box.querySelector('[data-go=hero]').click(); };
+}
+document.getElementById('homeBox').onclick=e=>{
+  const b=e.target.closest('[data-go]'); if(!b)return;
+  const go=b.dataset.go;
+  if(go==='continue'){ const h=loadHistory()[0]; if(h)openFromHistory(h); }
+  else if(go==='hero'){
+    const v=document.getElementById('hmUser').value.trim();
+    if(!v){ document.getElementById('hmUser').focus(); toast('Type your Chess.com username first'); return; }
+    document.getElementById('ccUserCc').value=v; switchTab('chesscom'); document.getElementById('ccFetch').click();
+  }
+  else if(go==='famous')tryFamousGame();
+  else if(go==='puzzles')switchTab('puzzles');
+  else if(go==='stickers'){ histView='stickers'; switchTab('history'); }
+  else if(go==='opening'){
+    const fam=b.dataset.fam; switchTab('openings');
+    ensureOpenings().then(db=>{ if(!db)return; if(!OP)opBuild(db); if(curTab==='openings')opOpenFamily(fam); });
+  }
+  else goImport(go);
+};
+
+/* ---------- Share a game as a link (the moves travel in the link itself — no server, no names) ---------- */
+function shareLink(){
+  if(!fullHistory||!fullHistory.length||startFen){ toast('Only games from the normal starting position can be shared as a link'); return; }
+  const base=(IS_NATIVE||!location.protocol.startsWith('http'))?'https://sirnonam3.github.io/clown-analyzer/':location.origin+location.pathname;
+  const url=base+'#g='+fullHistory.map(opStrip).join('.')+(flipped?'&o=b':'');
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){ navigator.share({title:'A chess game on Clown Analyzer',url}).catch(()=>{}); return; }
+  const done=()=>toast('Link copied — whoever opens it gets this game, reviewed');
+  const fallback=()=>{ const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} t.remove(); ok?done():toast('Could not copy the link'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fallback); else fallback();
+}
+function loadFromHash(){
+  const m=location.hash.match(/[#&]g=([^&]+)/); if(!m)return false;
+  let sans; try{ sans=decodeURIComponent(m[1]).split('.'); }catch(e){ return false; }
+  if(!sans.length||sans.length>800)return false;
+  const g=new Chess();
+  for(const s of sans){ if(!/^[A-Za-z0-9=\-]{2,8}$/.test(s)||!g.move(s,{sloppy:true}))return false; }
+  if(!loadGameFromPgn(g.pgn()))return false;
+  if(/[#&]o=b/.test(location.hash)){ flipped=true; render(); paintEvalBar(); }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  switchTab('review');
+  whenEngineReady(()=>document.getElementById('runReview').click());
+  return true;
+}
+
+/* ---------- Backup / restore (everything the app keeps on this device) ---------- */
+const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','cc_user_cc','cc_user_li'];
+let pendingBackup=null;
+function bkMsg(html){ document.getElementById('bkMsg').innerHTML=html; }
+function backupText(){
+  const data={}; for(const k of BACKUP_KEYS){ const v=localStorage.getItem(k); if(v!==null)data[k]=v; }
+  return JSON.stringify({app:'clown-analyzer',v:1,ts:Date.now(),data});
+}
+document.getElementById('bkSave').onclick=async()=>{
+  const text=backupText(), name='clown-analyzer-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  if(IS_NATIVE){ // store apps: hand the file to the share sheet, or copy the text if that is not possible
+    try{ const file=new File([text],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); bkMsg('Backup handed to the share sheet.'); return; } }catch(e){ if(e&&e.name==='AbortError')return; }
+    try{ await navigator.clipboard.writeText(text); bkMsg('Backup copied. Paste it into a note or a message to yourself to keep it.'); }
+    catch(e){ bkMsg('Could not export a backup on this device.'); }
+    return;
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  bkMsg('Backup saved to your downloads as <b>'+name+'</b>.');
+};
+function offerRestore(text){
+  let b=null; try{ b=JSON.parse(text); }catch(e){}
+  if(!b||b.app!=='clown-analyzer'||!b.data||typeof b.data!=='object'){ pendingBackup=null; bkMsg('That is not a Clown Analyzer backup.'); return; }
+  const n=k=>{ try{ const v=JSON.parse(b.data[k]||'[]'); return Array.isArray(v)?v.length:0; }catch(e){ return 0; } };
+  let rating='–'; try{ rating=JSON.parse(b.data.pzProfile_v1||'{}').rating||'–'; }catch(e){}
+  pendingBackup=b;
+  bkMsg(`Backup from <b>${new Date(b.ts||0).toLocaleDateString()}</b>: ${n('reviewHistory_v1')} reviews, ${n('favGames_v1')} favourites, puzzle rating ${esc(rating)}.<br>
+    Restoring <b>replaces</b> what is on this device now and cannot be undone.
+    <div class="row"><button class="btn" id="bkApply">Replace my data</button><button class="btn sec" id="bkCancel">Cancel</button></div>`);
+  document.getElementById('bkCancel').onclick=()=>{ pendingBackup=null; bkMsg('Nothing was changed.'); };
+  document.getElementById('bkApply').onclick=()=>{
+    const d=pendingBackup&&pendingBackup.data; if(!d)return;
+    try{ for(const k of BACKUP_KEYS){ if(typeof d[k]==='string')localStorage.setItem(k,d[k]); else localStorage.removeItem(k); } }
+    catch(e){ bkMsg('Device storage is full — the backup could not be restored completely.'); return; }
+    location.reload();
+  };
+}
+document.getElementById('bkLoad').onclick=()=>document.getElementById('bkFile').click();
+document.getElementById('bkFile').onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f)return;
+  if(f.size>20e6){ bkMsg('That file is too large to be a backup.'); return; }
+  const r=new FileReader(); r.onload=()=>offerRestore(String(r.result)); r.onerror=()=>bkMsg('Could not read that file.'); r.readAsText(f);
+};
+document.getElementById('bkPaste').onclick=async()=>{
+  try{ offerRestore(await navigator.clipboard.readText()); }catch(e){ bkMsg('Could not read the clipboard. Use “Restore a backup” with the file instead.'); }
+};
+
 /* ---------- boot ---------- */
 try{
   const cc=localStorage.getItem('cc_user_cc')||localStorage.getItem('cc_user')||'';
@@ -4073,6 +4426,7 @@ render();
 rebuildMoveList();
 initSounds();
 initEngine();
+if(!loadFromHash())switchTab('home'); // a shared link opens straight into its review
 // (initial analysis starts from the engine's 'readyok' handler, whenever the engine is up)
 
 /* register the service worker (offline app shell) — web only; the store apps bundle their files */
@@ -4166,15 +4520,15 @@ function refreshAdPrivacyLink(){
 }
 window.addEventListener('native-privacy-options',refreshAdPrivacyLink);
 document.getElementById('adPrivacy').onclick=e=>{ e.preventDefault(); if(window.NativeBridge)NativeBridge.showPrivacyOptions(); };
-/* Android hardware back button: close sheet → leave puzzle → back to Play → minimize */
+/* Android hardware back button: close sheet → leave puzzle → back to Home → minimize */
 window.addEventListener('native-back',()=>{
   const pw=document.getElementById('paywall');
   if(!pw.hidden){ pw.hidden=true; return; }
   const st=document.getElementById('settings');
   if(!st.hidden){ st.hidden=true; return; }
   if(puzzleMode){ document.getElementById('pzExit').click(); return; }
-  const active=document.querySelector('.tabs button.active');
-  if(active&&active.dataset.tab!=='play'){ switchTab('play'); return; }
+  if(document.getElementById('promo')){ closePromo(); selected=null; render(); return; }
+  if(curTab!=='home'){ switchTab('home'); return; }
   if(window.NativeBridge)NativeBridge.minimize();
 });
 </script>
