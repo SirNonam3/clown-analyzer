@@ -16,6 +16,7 @@ Free chess game analysis — on the web, Android and iOS. How many Clown moves d
 - **“Why” for every reviewed move** — a plain sentence built from the engine lines: what the move allows, what was better, what it cost
 - **My games** (Openings tab) — the openings you really play, counted from your fetched games: score with each, how long you stay in the book, one tap to practise a weak one
 - **Insights** (History) — accuracy by stage of the game, slips per game, results by colour, and time trouble when the games carry clock data
+- **Play against a bot** (Board tab) — Stockfish from beginner level to full strength, no engine help during the game, then one tap to review it
 - **Home screen** with your last review, puzzle rating, opening of the day and stickers; five tabs (Home · Games · Puzzles · Openings · Board)
 - **Share a game as a link** (the moves travel in the link itself — no server), **backup / restore** of everything stored on the device, touch drawing of arrows
 - **History** — every review is saved on your device; reopen instantly, track your accuracy trend

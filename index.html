@@ -302,6 +302,10 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
 .op-fam-f{font-size:11px;color:var(--muted);opacity:.85}
 .op-ok{color:#3fbf73;font-weight:700}
 .op-sep{margin:12px 0 6px;font-weight:700}
+.bot-box{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px 11px;margin-bottom:10px}
+.bot-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px} .bot-row label{display:flex;flex-direction:column;gap:3px;flex:1 1 130px} .bot-row select{width:100%}
+.bot-box>.btn{margin:0;width:100%} #botStatus{margin-top:8px;font-size:13.5px;color:var(--text)} #botStatus:empty{display:none}
+.bot-link{background:none;border:none;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 4px}
 .ins{margin-top:10px} .ins-h{font-weight:800;font-size:13.5px;color:var(--text);margin-bottom:6px} .ins-h span{font-weight:500;font-size:11.5px;color:var(--muted);margin-left:6px}
 .ins-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .ins-c{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:9px 11px}
@@ -781,7 +785,15 @@ header h1{margin-right:auto}
 
     <!-- BOARD -->
     <div class="tabpane" id="tab-play">
-      <p class="small">Drag a piece or tap it then its destination. Every move you try gets judged by the engine.</p>
+      <div class="bot-box">
+        <div class="bot-row"><label class="small">Opponent
+          <select id="botElo"><option value="400">Beginner · about 400</option><option value="700">Novice · about 700</option><option value="1000" selected>Casual · about 1000</option><option value="1200">Club · about 1200</option><option value="1400">1400</option><option value="1600">1600</option><option value="1800">1800</option><option value="2000">2000</option><option value="2300">2300</option><option value="2800">Full strength</option></select></label>
+          <label class="small">You play
+          <select id="botSide"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></label></div>
+        <button class="btn" id="botStart">Play against the bot</button>
+        <div id="botStatus" class="small"></div>
+      </div>
+      <p class="small">Or just move the pieces: drag one, or tap it then its destination. Outside a bot game every move you try gets judged by the engine.</p>
       <button class="btn sec" id="newGame">New game</button>
       <button class="btn sec" id="undoMove">Undo</button>
       <div class="moves" id="moveList"></div>
@@ -1527,13 +1539,14 @@ function tryMove(from,to,noAnim){
   if(!mv)return false;
   if(mv.flags.includes('p')&&!promoChoice){ askPromo(from,to); return false; } // pick the piece first, then come back here
   if(puzzleMode&&!puzzleMode.solved) return puzzleTry(mv,noAnim); // puzzle rules apply
+  if(botMode&&!botMode.over&&(botMode.busy||game.turn()!==botMode.side)) return false; // the bot is thinking
   if(opMode&&!opMode.done) return openingTry(mv,noAnim); // practising an opening line
   if(puzzleMode) puzzleMode.view=null; // solved: exploring from the viewed position starts a new line
   // first own move while a game is loaded = leaving the game line; remember where
   if(fullHistory && excursionPly===null) excursionPly=ply;
   // snapshot the current position's analysis before the move changes it
   const fenBefore=game.fen();
-  const snap=(liveAnal&&liveAnal.fen===fenBefore)?liveAnal:null;
+  const snap=(!botMode&&liveAnal&&liveAnal.fen===fenBefore)?liveAnal:null; // no judging during a bot game
   const legalCount=game.moves().length;
   const hist=game.history({verbose:true});
   const prevMv=hist.length?hist[hist.length-1]:null;
@@ -1567,6 +1580,7 @@ function tryMove(from,to,noAnim){
   }
   afterMove();
   if(!noAnim)animateMoveObj(made,false);
+  if(botMode)botTurn();
   return true;
 }
 function squareFromPoint(x,y){
@@ -1692,6 +1706,8 @@ let lastEval={cp:0};
 function triggerAnalysis(){
   if(!engineReady){return;}
   if(puzzleMode&&!puzzleMode.solved){clearArrow();return;} // no engine spoilers during a puzzle
+  if(botMode&&!botMode.over){ engineQueue.length=0; if(current)engine.postMessage('stop'); clearArrow();
+    setBest('paused','No engine help during a bot game.'); document.getElementById('depthText').textContent=''; return; }
   if(opMode&&!opMode.done){ engineQueue.length=0; if(current)engine.postMessage('stop'); clearArrow();
     setBest('paused','The engine keeps quiet while you practise.'); document.getElementById('depthText').textContent=''; return; } // …or while practising an opening
   if(!document.getElementById('autoAnalyze').checked){clearArrow();return;}
@@ -1979,6 +1995,7 @@ function pzSideText(){ return (puzzleMode.solverWhite?'White':'Black')+' to move
 function startPuzzle(opts){
   opMode=null;
   if(!puzzleMode||!puzzleReturn) puzzleReturn={had:!!fullHistory, ply}; // keep the way back across "next puzzle"
+  botStop();
   puzzleMode={solution:opts.solution.slice(), idx:0, solverWhite:opts.solverWhite, solved:false,
     rated:!!opts.rated, id:opts.id||null, rating:opts.rating||null, themes:opts.themes||[], title:opts.title||'Puzzle',
     rateDone:false, delta:0, failed:false, hints:0, startFen:null, busy:false, animating:false,
@@ -2386,17 +2403,18 @@ let currentMeSide=null; // 'w'|'b' when the game was imported from your account
 let currentSource=null; // 'chesscom'|'lichess'|null
 let currentGameId=null; // 'chesscom:<url>' / 'lichess:<id>' for imported games (favorites match on it)
 document.getElementById('newGame').onclick=()=>{
-  opMode=null;
+  opMode=null; botStop();
   game.reset();fullHistory=null;startFen=null;currentPgn=null;loadedMode=false;selected=null;reviewData=null;excursionPly=null;clearJudge();
   clearArrow();render();rebuildMoveList();triggerAnalysis();opRefresh();
 };
-document.getElementById('undoMove').onclick=()=>{if(puzzleMode||opBusy())return;const und=game.undo();selected=null;clearJudge();afterMove();if(und)animateMoveObj(und,true);};
+document.getElementById('undoMove').onclick=()=>{if(puzzleMode||opBusy())return; if(botMode&&!botMode.over)return botUndo();const und=game.undo();selected=null;clearJudge();afterMove();if(und)animateMoveObj(und,true);};
 
 /* ---------- PGN loading (shared) ---------- */
 function loadGameFromPgn(pgn){
   if(!pgn)return false;
   const g=new Chess();
   if(!g.load_pgn(pgn,{sloppy:true})){return false;}
+  botStop(); // loading a game ends a bot game
   fullHistory=g.history();
   startFen=null;
   const fenH=pgn.match(/\[FEN "([^"]+)"\]/);
@@ -3639,6 +3657,101 @@ function insightsHtml(mine){
     card('Slips per game',badRows)}${cols?card('Results',cols):''}${clock}</div></div>`;
 }
 
+/* ---------- Play against a bot (Board tab) ----------
+   Its own Stockfish worker, so the analysis engine's settings stay as they are.
+   1320 and up: the engine's own strength limit (UCI_Elo). Below that the engine has no setting,
+   so the bot plays its weakest and also picks a random legal move now and then — the ratings
+   are a rough guide, not a measurement. No engine lines or move judging while a game is on. */
+let botMode=null, botEngine=null, botSeq=0;
+const BOT_SLIP={400:0.45,700:0.3,1000:0.17,1200:0.08}; // chance of a random move per turn, below the engine's floor
+function botStatus(html){ const el=document.getElementById('botStatus'); if(el)el.innerHTML=html||''; }
+function botStop(){
+  if(!botMode)return;
+  botMode=null; botSeq++;
+  try{ if(botEngine)botEngine.postMessage('stop'); }catch(e){}
+  botStatus(''); const b=document.getElementById('botStart'); if(b)b.textContent='Play against the bot';
+}
+function botStartGame(){
+  if(puzzleMode)document.getElementById('pzExit').click();
+  if(opMode)opQuit(false);
+  const elo=+document.getElementById('botElo').value, pick=document.getElementById('botSide').value;
+  const side=pick==='r'?(Math.random()<0.5?'w':'b'):pick;
+  document.getElementById('newGame').onclick(); // clean board (also ends any earlier bot game)
+  if(!botEngine){
+    try{ botEngine=makeSF(); botEngine.postMessage('uci'); }catch(e){ botStatus('The bot could not start on this device.'); return; }
+    botEngine.onerror=()=>{ botEngine=null; if(botMode){ botMode.busy=false; botStatus('The bot stopped working. Start a new game to try again.'); } };
+  }
+  const lim=elo>=1320&&elo<2800;
+  botEngine.postMessage('ucinewgame');
+  botEngine.postMessage('setoption name UCI_LimitStrength value '+(lim?'true':'false'));
+  if(lim)botEngine.postMessage('setoption name UCI_Elo value '+elo);
+  botEngine.postMessage('setoption name Skill Level value '+(elo>=2800?20:elo<1320?0:Math.round((elo-1320)/1480*19)+1)); // also covers engines without UCI_Elo
+  botMode={side,elo,busy:false,over:false};
+  if((side==='b')!==flipped){ flipped=side==='b'; }
+  render(); paintEvalBar(); triggerAnalysis();
+  document.getElementById('botStart').textContent='Start over';
+  botTurn();
+}
+function botTurn(){ // after any move: is it over, is it the bot's move?
+  const bm=botMode; if(!bm||bm.over)return;
+  if(game.game_over())return botEnd();
+  if(game.turn()===bm.side){ botStatus(`Your move. You are <b>${bm.side==='w'?'White':'Black'}</b>. <button class="bot-link" id="botResign">Resign</button>`); return; }
+  bm.busy=true; botStatus('The bot is thinking…');
+  const seq=++botSeq, fen=game.fen(), t0=Date.now();
+  const play=uci=>{ // keep a human pace: at least ~0.6 s per move
+    setTimeout(()=>{ if(seq!==botSeq||!botMode||game.fen()!==fen)return; botPlay(uci); }, Math.max(0,600-(Date.now()-t0)));
+  };
+  const slip=BOT_SLIP[bm.elo]||0;
+  if(Math.random()<slip){ const ms=game.moves({verbose:true}), m=ms[Math.floor(Math.random()*ms.length)]; return play(m.from+m.to+(m.promotion||'')); }
+  botEngine.onmessage=e=>{ const l=String(e.data); if(l.startsWith('bestmove')){ botEngine.onmessage=null; play(l.split(' ')[1]||''); } };
+  botEngine.postMessage('position fen '+fen);
+  botEngine.postMessage(bm.elo<1320?'go depth 1':'go movetime '+(bm.elo>=2000?700:400));
+}
+function botPlay(uci){
+  const bm=botMode; if(!bm)return;
+  let made=uci&&uci.length>=4?game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'}):null;
+  if(!made){ const ms=game.moves({verbose:true}); if(!ms.length)return botEnd(); made=game.move(ms[0]); } // never leave the game stuck
+  bm.busy=false;
+  sfxFor(made); selected=null; clearJudge(); afterMove(); animateMoveObj(made,false);
+  botTurn();
+}
+function botUndo(){ // take back your last move (and the bot's reply to it)
+  const bm=botMode; if(!bm||bm.busy)return;
+  if(game.turn()===bm.side){ game.undo(); game.undo(); } else game.undo();
+  selected=null; clearJudge(); afterMove(); botTurn();
+}
+function botEnd(resigned){
+  const bm=botMode; if(!bm||bm.over)return;
+  bm.over=true; bm.busy=false; botSeq++;
+  let res='1/2-1/2', msg='Draw.';
+  if(resigned){ res=bm.side==='w'?'0-1':'1-0'; msg='You resigned.'; }
+  else if(game.in_checkmate()){ const youWon=game.turn()!==bm.side; res=(game.turn()==='b')?'1-0':'0-1'; msg=youWon?'Checkmate — you won!':'Checkmate. The bot won.'; }
+  else if(game.in_stalemate())msg='Stalemate — a draw.';
+  else if(game.in_threefold_repetition())msg='Draw by repetition.';
+  else if(game.insufficient_material())msg='Draw — not enough material to mate.';
+  bm.result=res;
+  const can=game.history().length>=2;
+  botStatus(`<b>${msg}</b>${can?' <button class="btn" id="botReview" style="margin:8px 0 0">Review this game</button>':''}`);
+  triggerAnalysis();
+}
+function botReview(){
+  const bm=botMode; if(!bm)return;
+  const g=new Chess(); for(const m of game.history())g.move(m);
+  const you='You', bot='Bot ('+(bm.elo>=2800?'full strength':'about '+bm.elo)+')';
+  const pgn=`[White "${bm.side==='w'?you:bot}"]\n[Black "${bm.side==='b'?you:bot}"]\n[Result "${bm.result||'*'}"]\n\n`+g.pgn()+' '+(bm.result||'*');
+  const side=bm.side;
+  if(!loadGameFromPgn(pgn)){ toast('Could not open the game for review.'); return; } // (this also ends bot mode)
+  currentMeSide=side; currentSource='bot';
+  if((side==='b')!==flipped){ flipped=side==='b'; render(); paintEvalBar(); }
+  switchTab('review');
+  whenEngineReady(()=>document.getElementById('runReview').click());
+}
+document.getElementById('botStart').onclick=botStartGame;
+document.getElementById('botStatus').addEventListener('click',e=>{
+  if(e.target.id==='botResign'&&botMode&&!botMode.busy&&!botMode.over)botEnd(true);
+  else if(e.target.id==='botReview')botReview();
+});
+
 /* ---------- Review history (saved on this device) ---------- */
 const HIST_KEY='reviewHistory_v1', HIST_MAX=50;
 function loadHistory(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(e){ return []; } }
@@ -4263,6 +4376,7 @@ function opStartPractice(side,row){
   clearInterval(opWatchT); opWatchT=null;
   if(puzzleMode)document.getElementById('pzExit').click();
   opView.line=row.line; opView.fam=row.fam.name;
+  botStop();
   opMode={row,sans:row.sans,idx:0,side,busy:false,miss:0,hints:0,hintStep:0,wrongHere:0,done:false};
   game.reset(); fullHistory=null; startFen=null; currentPgn=null; currentGameId=null; currentMeSide=null; loadedMode=false; selected=null;
   reviewData=null; reviewEvals=null; reviewAccuracy=null; excursionPly=null; pzBadge=null; clearJudge(); clearMarks();
