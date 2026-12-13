@@ -302,6 +302,13 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
 .op-fam-f{font-size:11px;color:var(--muted);opacity:.85}
 .op-ok{color:#3fbf73;font-weight:700}
 .op-sep{margin:12px 0 6px;font-weight:700}
+.my-op{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden}
+.my-op.weak{border-color:#e0654a88}
+.my-op-main{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:none;border:none;color:var(--text);font-family:inherit;padding:10px 11px;cursor:pointer}
+.my-op-t{display:flex;justify-content:space-between;gap:8px;font-size:14.5px} .my-op-s{font-weight:800}
+.my-op-m{font-size:12px;color:var(--muted)} .my-op-d{font-size:11.5px;color:var(--muted);line-height:1.4}
+.my-op-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--border)} .my-op-bar i{display:block;height:100%}
+.my-op>.btn{margin:0 11px 10px;width:calc(100% - 22px);padding:9px}
 .op-rows{display:grid;gap:4px}
 .op-row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;text-align:left;width:100%;background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:7px 10px;color:var(--text);cursor:pointer;font:inherit}
 .op-row:hover{border-color:var(--border)}
@@ -3954,7 +3961,7 @@ const OP_POPULAR=[ // family → [whose opening it is, what it is about]
   ['Catalan Opening','w','Queen\'s Gambit plus a fianchettoed bishop pressing down the long diagonal.'],
   ['Réti Opening','w','Develop first, attack the centre from the side. A modern, flexible start.'],
 ];
-const OP_CHIPS=[['popular','Popular'],['e4','1.e4'],['d4','1.d4'],['other','Other first moves'],['gambit','Gambits'],['learned','✓ Learned']];
+const OP_CHIPS=[['popular','Popular'],['mine','My games'],['e4','1.e4'],['d4','1.d4'],['other','Other first moves'],['gambit','Gambits'],['learned','✓ Learned']];
 const OP_LEARNED='opLearned_v1';
 let OP=null;                                   // {root (move trie), fams, rows}
 const opView={chip:'popular',q:'',fam:null,line:null,vq:'',more:false};
@@ -4061,6 +4068,8 @@ function opRenderHome(){
       :pawnzoNote('think','Never heard of it. Try a name, an ECO code like C50, or moves like "e4 e5 Nf3".');
   } else if(opView.chip==='popular'){
     h=famList(OP_POPULAR.map(p=>OP.fams.get(p[0])).filter(Boolean));
+  } else if(opView.chip==='mine'){
+    h=opMineHtml();
   } else if(opView.chip==='gambit'){
     const seen=new Set(), rs=OP.rows.filter(r=>/Gambit/.test(r.name)).sort((a,b)=>a.n-b.n).filter(r=>!seen.has(r.name)&&seen.add(r.name))
       .sort((a,b)=>a.name<b.name?-1:1);
@@ -4294,6 +4303,75 @@ function opQuit(back){ // leave practice; back: return to the line's page
   if(back){ opView.fam=row.fam.name; opView.line=row.line; opShow(row); opRender(); }
   else { render(); triggerAnalysis(); }
 }
+/* ---------- My games: the openings you really play, from the games fetched in Import ----------
+   Nothing is stored or sent: it is counted on the spot from the fetched list. */
+function pgnSans(pgn){ // the moves of a PGN as SAN, without replaying it — enough for the opening book
+  return String(pgn||'').replace(/\{[^}]*\}/g,' ').replace(/^\s*\[.*\]\s*$/gm,' ').replace(/\([^)]*\)/g,' ')
+    .replace(/\$\d+/g,' ').replace(/\d+\.+/g,' ').split(/\s+/)
+    .filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)).map(t=>t.replace(/[!?+#]+$/,''));
+}
+function opMineStats(){
+  const groups=new Map(); let used=0;
+  for(const g of ccGames){
+    if(!g.pgn||(g.rules&&g.rules!=='chess')||/\[SetUp "1"\]/.test(g.pgn)||/\[Variant "(?!Standard|From Position)/.test(g.pgn))continue;
+    const w=g.white||{}, b=g.black||{};
+    const side=(w.username&&w.username.toLowerCase()===g._me)?'w':'b';
+    const mine=side==='w'?w.result:b.result, theirs=side==='w'?b.result:w.result;
+    const out=mine==='win'?'w':theirs==='win'?'l':'d';
+    const sans=pgnSans(g.pgn); if(sans.length<2)continue;
+    const det=detectOpening(sans); if(!det||!det.name)continue;
+    const fam=det.name.split(':')[0]; if(!OP.fams.has(fam))continue;
+    used++;
+    const key=side+'|'+fam;
+    let G=groups.get(key); if(!G)groups.set(key,G={fam,side,n:0,w:0,d:0,l:0,lines:new Map(),leave:new Map(),depth:0});
+    let nd=OP.root, deep=0; // book = still on the way to a named line (same rule as the explorer)
+    for(const m of sans){ if(!nd.c[m])break; nd=nd.c[m]; deep++; }
+    G.n++; G[out]++; G.depth+=deep;
+    const line=sans.slice(0,det.plies).join(' ');
+    const L=G.lines.get(line)||{line,name:det.name,n:0}; L.n++; G.lines.set(line,L);
+    // the first move outside the book, when it was yours
+    if(sans.length>deep && (deep%2===0?'w':'b')===side){
+      const k=(Math.floor(deep/2)+1)+(deep%2?'…':'.')+sans[deep];
+      G.leave.set(k,(G.leave.get(k)||0)+1);
+    }
+  }
+  const list=[...groups.values()].map(G=>Object.assign(G,{score:Math.round((G.w+G.d/2)/G.n*100),
+    top:[...G.lines.values()].sort((a,b)=>b.n-a.n)[0], own:[...G.leave.entries()].sort((a,b)=>b[1]-a[1])[0]||null,
+    avg:Math.max(1,Math.round(G.depth/G.n/2))})).sort((a,b)=>b.n-a.n);
+  return {list,used};
+}
+let opMineBusy=false;
+async function opMineFetch(){
+  if(opMineBusy)return; opMineBusy=true; opRenderHome();
+  try{ await document.getElementById('ccFetch').onclick(); }catch(e){}
+  opMineBusy=false; if(OP&&curTab==='openings'&&!opView.fam&&!opMode)opRenderHome();
+}
+function opMineHtml(){
+  if(opMineBusy)return '<p class="small">Fetching your games…</p>';
+  if(!ccGames.length){
+    const has=document.getElementById('ccUserCc').value.trim()||document.getElementById('ccUserLi').value.trim();
+    return pawnzoNote('think',has?'I need your games first. One tap and I will count what you play.':'Tell me who you are in Import, and I will count the openings you really play.')+
+      (has?'<button class="btn" data-mfetch="1" style="margin:8px 0 0">Fetch my games</button>':'<button class="btn" data-mimport="1" style="margin:8px 0 0">Go to Import</button>');
+  }
+  const {list,used}=opMineStats();
+  if(!list.length)return pawnzoNote('think','None of the fetched games has an opening I can name.');
+  const sec=side=>{
+    const rs=list.filter(G=>G.side===side); if(!rs.length)return '';
+    return `<div class="op-sep small">As ${side==='w'?'White':'Black'}</div><div class="op-rows">`+rs.map(G=>{
+      const weak=G.n>=3&&G.score<45, col=G.score>=55?'#3fbf73':G.score>=45?'var(--muted)':'#e0654a';
+      const sub=[G.top.name.length>G.fam.length?'Mostly: '+esc(G.top.name.slice(G.fam.length+2)):'', 'in the book for '+G.avg+' move'+(G.avg===1?'':'s')+' on average',
+        G.own&&G.own[1]>=2?'your first move outside it is often '+esc(G.own[0])+' (×'+G.own[1]+')':''].filter(Boolean).join(' · ');
+      return `<div class="my-op${weak?' weak':''}"><button class="my-op-main" data-fam="${esc(G.fam)}" data-famline="${esc(G.top.line)}">
+          <span class="my-op-t"><b>${esc(G.fam)}</b><span class="my-op-s" style="color:${col}">${G.score}%</span></span>
+          <span class="my-op-m">${G.n} game${G.n>1?'s':''} · ${G.w} won · ${G.d} drawn · ${G.l} lost</span>
+          <span class="my-op-bar"><i style="width:${G.w/G.n*100}%;background:#3fbf73"></i><i style="width:${G.d/G.n*100}%;background:#8b8aa3"></i><i style="width:${G.l/G.n*100}%;background:#e0654a"></i></span>
+          <span class="my-op-d">${sub}</span></button>
+        ${weak?`<button class="btn" data-mprac="${esc(G.top.line)}" data-mfam="${esc(G.fam)}" data-mside="${side}">Needs work — practise it</button>`:''}</div>`;
+    }).join('')+'</div>';
+  };
+  const month=document.getElementById('ccMonth').value;
+  return `<p class="small">From the ${used} game${used>1?'s':''} fetched in Import (${month?month.replace('/','-'):'the latest ones'}). Score counts a draw as half a win. “In the book” means still on the way to a named line of the opening database. For more games, pick another month in Import.</p>`+sec('w')+sec('b');
+}
 (function(){ // one set of listeners for the whole tab
   const pane=document.getElementById('tab-openings');
   let qT=null;
@@ -4304,7 +4382,10 @@ function opQuit(back){ // leave practice; back: return to the line's page
   pane.addEventListener('click',e=>{
     const b=e.target.closest('button,.mv'); if(!b||!OP)return;
     if(b.dataset.chip){ opView.chip=b.dataset.chip; opView.q=''; document.getElementById('opSearch').value=''; opRenderHome(); }
-    else if(b.dataset.fam)opOpenFamily(b.dataset.fam);
+    else if(b.dataset.mprac){ const f=OP.fams.get(b.dataset.mfam), row=f&&f.rows.find(r=>r.line===b.dataset.mprac); if(row)opStartPractice(b.dataset.mside,row); }
+    else if(b.dataset.mfetch)opMineFetch();
+    else if(b.dataset.mimport)goImport();
+    else if(b.dataset.fam)opOpenFamily(b.dataset.fam,b.dataset.famline||undefined);
     else if(b.dataset.line)opSelect(b.dataset.line);
     else if(b.dataset.more){ opView.more=true; opRefresh(); }
     else if(b.dataset.san){ const m=game.moves({verbose:true}).find(x=>opStrip(x.san)===b.dataset.san); if(m)tryMove(m.from,m.to); }
