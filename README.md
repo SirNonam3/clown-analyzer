@@ -12,6 +12,7 @@ Free chess game analysis — on the web, Android and iOS. How many Clown moves d
 - **Full game review** — every move graded from **Brilliant (!!)** to **Clown (??)** (plus Miss), powered by **Stockfish 19 NNUE** running on your device (WASM, parallel workers)
 - **Accuracy % and estimated Elo** for both players, eval graph, key moments, best & worst moves
 - **Opening names** from the full Lichess opening database (3,865 lines) + deep cached Lichess cloud evals
+- **Openings** — browse 150 opening families and 3,865 named lines, explore the book moves from any position, watch a line, then practise it as White or Black
 - **History** — every review is saved on your device; reopen instantly, track your accuracy trend
 - **Puzzles** generated from your own mistakes, plus the Lichess daily puzzle
 - Live board with top-3 engine arrows, instant judgement of moves you try, drag-and-drop, animations, sounds

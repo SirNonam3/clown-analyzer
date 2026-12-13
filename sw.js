@@ -1,5 +1,5 @@
 /* Clown Analyzer service worker — offline app shell + engine caching. */
-const CACHE = 'clown-analyzer-v4';
+const CACHE = 'clown-analyzer-v5';
 const SHELL = [
   './', './index.html', './config.js', './chess.min.js', './manifest.json', './openings.json', './privacy.html',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo.svg',

@@ -277,6 +277,66 @@ svg.ti,svg.ui-ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 /* safe areas (phone notches / home indicator) */
 header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
 /* big screens: larger header (height must match --hdr: 14 + 46 + 14 + 1px border ≈ 76) */
+/* ---- openings ---- */
+.tabs button{font-size:12px;padding:8px 2px;gap:4px;white-space:nowrap}
+.tabs .ti{width:15px;height:15px}
+#opSearch,#opVarQ{font-family:inherit;font-size:13px;padding:10px 12px}
+.op-chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
+.op-chips::-webkit-scrollbar{display:none}
+.op-chips button{flex:0 0 auto;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-family:inherit;font-weight:600;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.op-chips button:hover{color:var(--text)}
+.op-chips button.active{background:var(--grad);color:#fff;border-color:transparent}
+.op-grid{display:grid;gap:8px}
+.op-fam{display:flex;gap:11px;align-items:center;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:8px;color:var(--text);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.op-fam:hover{border-color:var(--accent);transform:translateY(-1px)}
+.op-mini{flex:0 0 72px;width:72px;height:72px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:6px;overflow:hidden}
+.op-mini i{background:var(--l) center/100% 100% no-repeat}
+.op-mini i.od{background-color:var(--d)}
+.op-fam-x{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.op-fam-t{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.op-fam-t b{font-size:14.5px}
+.op-side{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.02em;vertical-align:middle}
+.op-side.w{background:#f4f1ff;color:#231a45;box-shadow:inset 0 0 0 1px #cfc8ee}
+.op-side.b{background:#15121f;color:#e9e4ff;box-shadow:inset 0 0 0 1px #4a4370}
+.op-fam-m,.op-row-m{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-fam-d{font-size:12px;color:var(--muted);line-height:1.35}
+.op-fam-f{font-size:11px;color:var(--muted);opacity:.85}
+.op-ok{color:#3fbf73;font-weight:700}
+.op-sep{margin:12px 0 6px;font-weight:700}
+.op-rows{display:grid;gap:4px}
+.op-row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;text-align:left;width:100%;background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:7px 10px;color:var(--text);cursor:pointer;font:inherit}
+.op-row:hover{border-color:var(--border)}
+.op-row.cur{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.op-row-n{font-size:13px;font-weight:600;min-width:0}
+.op-row-m{grid-column:1/2;grid-row:2}
+.op-row .op-ok{grid-column:2;grid-row:1/3;align-self:center}
+.op-back{background:none;border:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;padding:2px 0 8px}
+.op-back:hover{color:var(--text)}
+.op-head h3{margin:0 0 2px;font-size:18px}
+.op-blurb{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+.op-cur{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px;margin:10px 0}
+.op-cur-t{font-size:13.5px}
+.op-eco{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 5px}
+.op-moves{max-height:none;margin:6px 0 8px;line-height:1.9}
+.op-no{color:var(--muted);font-size:11px;margin-right:1px}
+.op-act{margin:0;flex-wrap:wrap}
+.op-act .btn{margin:0}
+.op-exp{border:1px dashed var(--border);border-radius:12px;padding:9px 10px;margin:0 0 10px}
+.op-exp-h{font-size:13px}
+.op-exp-t{margin:6px 0 4px}
+.op-next{display:grid;gap:4px}
+.op-mv{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:1px solid transparent;border-radius:9px;padding:5px 9px;color:var(--text);cursor:pointer;font:inherit;font-size:12.5px}
+.op-mv:hover{border-color:var(--accent)}
+.op-mv b{font-family:ui-monospace,Consolas,monospace;min-width:52px}
+.op-mv span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-mv i{font-style:normal;font-size:10.5px;color:var(--muted);opacity:.8}
+.op-mv.op-more{grid-template-columns:1fr;justify-items:center}
+.op-vh{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.op-vh input{flex:1;padding:7px 10px!important}
+.op-prog{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0 8px}
+.op-prog div{height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .3s}
+.op-sofar{font-family:ui-monospace,Consolas,monospace;min-height:16px}
+.op-status{font-size:14px;margin:8px 0 10px;min-height:22px}
 @media(min-width:1300px){
   header{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;
     padding-left:max(30px,env(safe-area-inset-left));padding-right:max(30px,env(safe-area-inset-right))}
@@ -290,7 +350,7 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
         background:var(--navbar-bg);backdrop-filter:blur(10px);border-top:1px solid var(--border);gap:2px}
-  .tabs button{flex-direction:column;gap:2px;padding:6px 2px;font-size:10px;border-radius:10px}
+  .tabs button{flex-direction:column;gap:2px;padding:6px 1px;font-size:9.5px;border-radius:10px}
   .tabs .ti{width:22px;height:22px}
   .tabs button.active{box-shadow:none}
   header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:8px}
@@ -552,6 +612,7 @@ header h1{margin-right:auto}
       <button data-tab="chesscom"><svg class="ti" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"/></svg><span class="tl">Import</span></button>
       <button data-tab="review"><svg class="ti" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M20 18v3"/><path d="M16 16v5"/><path d="M12 13v8"/><path d="M8 16v5"/><path d="M3 11c6 0 5 -5 9 -5s3 5 9 5"/></svg><span class="tl">Review</span></button>
       <button data-tab="puzzles"><svg class="ti" viewBox="0 0 24 24"><path d="M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1"/></svg><span class="tl">Puzzles</span></button>
+      <button data-tab="openings"><svg class="ti" viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg><span class="tl">Openings</span></button>
       <button data-tab="history"><svg class="ti" viewBox="0 0 24 24"><path d="M12 8l0 4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg><span class="tl">History</span></button>
     </nav>
 
@@ -664,6 +725,18 @@ header h1{margin-right:auto}
         </div>
         <div class="moves" id="pzList" style="max-height:none;overflow:visible;margin-top:8px"></div>
       </div>
+    </div>
+
+    <!-- OPENINGS -->
+    <div class="tabpane" id="tab-openings">
+      <div id="opHome">
+        <input type="text" id="opSearch" placeholder="Search 3,800+ openings — Sicilian, London, C50…" autocomplete="off" spellcheck="false">
+        <div class="op-chips" id="opChips"></div>
+        <div id="opExp"></div>
+        <div id="opList"></div>
+      </div>
+      <div id="opFam" hidden></div>
+      <div id="opPrac" hidden></div>
     </div>
 
     <!-- HISTORY -->
@@ -1238,7 +1311,7 @@ function render(){
     }
   }
   // puzzle ✓ / ✗ — only while that move is still the last one on the board
-  if(pzBadge && puzzleMode && last && last.to===pzBadge.sq){
+  if(pzBadge && (puzzleMode||opMode) && last && last.to===pzBadge.sq){
     const cell=boardEl.querySelector(`[data-sq="${pzBadge.sq}"]`);
     if(cell){ const b=boardBadge(cell,pzBadge.ok?PZ_BADGE.ok:PZ_BADGE.bad);
       if(pzBadge.fresh){ b.classList.add('pz-pop'); pzBadge.fresh=false; } }
@@ -1293,6 +1366,7 @@ function tryMove(from,to,noAnim){
   const mv=game.moves({square:from,verbose:true}).find(m=>m.to===to);
   if(!mv)return false;
   if(puzzleMode&&!puzzleMode.solved) return puzzleTry(mv,noAnim); // puzzle rules apply
+  if(opMode&&!opMode.done) return openingTry(mv,noAnim); // practising an opening line
   if(puzzleMode) puzzleMode.view=null; // solved: exploring from the viewed position starts a new line
   // first own move while a game is loaded = leaving the game line; remember where
   if(fullHistory && excursionPly===null) excursionPly=ply;
@@ -1447,6 +1521,7 @@ function afterMove(){
   render();
   rebuildMoveList();
   triggerAnalysis();
+  opRefresh();
 }
 
 /* ---------- Analysis trigger + eval bar ---------- */
@@ -1454,6 +1529,8 @@ let lastEval={cp:0};
 function triggerAnalysis(){
   if(!engineReady){return;}
   if(puzzleMode&&!puzzleMode.solved){clearArrow();return;} // no engine spoilers during a puzzle
+  if(opMode&&!opMode.done){ engineQueue.length=0; if(current)engine.postMessage('stop'); clearArrow();
+    setBest('paused','The engine keeps quiet while you practise.'); document.getElementById('depthText').textContent=''; return; } // …or while practising an opening
   if(!document.getElementById('autoAnalyze').checked){clearArrow();return;}
   if(game.game_over()){ // nothing to analyse: stop the engine, show the result instead of stale lines
     engineQueue.length=0; if(current)engine.postMessage('stop');
@@ -1473,7 +1550,7 @@ function triggerAnalysis(){
   const sv=p=>p.mate!==undefined?(p.mate>0?100000:-100000):(p.cp||0);
   const toW=s=>turn==='b'?-s:s;
   analyze(fen,depth,(m,byPv,idx)=>{
-    if(game.fen()!==fen)return; // a late line from a position we already left
+    if(game.fen()!==fen||(opMode&&!opMode.done))return; // a late line from a position we already left
     if(idx===1){ // eval bar + best line follow the top engine line only
       showEval(m,turn);
       document.getElementById('depthText').textContent='(d'+(m.depth||'')+')';
@@ -1737,6 +1814,7 @@ function pzSideText(){ return (puzzleMode.solverWhite?'White':'Black')+' to move
 // opts: {fenPrev + introUci|introSan (opponent's last move, animated) | fen, solution:[uci], solverWhite,
 //        title, rated, id, rating, themes}
 function startPuzzle(opts){
+  opMode=null;
   if(!puzzleMode||!puzzleReturn) puzzleReturn={had:!!fullHistory, ply}; // keep the way back across "next puzzle"
   puzzleMode={solution:opts.solution.slice(), idx:0, solverWhite:opts.solverWhite, solved:false,
     rated:!!opts.rated, id:opts.id||null, rating:opts.rating||null, themes:opts.themes||[], title:opts.title||'Puzzle',
@@ -2080,18 +2158,21 @@ function gotoPly(n){
   highlightReview();
   triggerAnalysis();
   pawnzoReactToPly(n,prevPly); // brilliant → celebration, Clown move → honk
+  opRefresh();
 }
 let fullHistory=null, startFen=null;
 
 /* ---------- Navigation buttons ---------- */
-document.getElementById('navStart').onclick=()=>{ if(puzzleMode)return pzNav('start'); if(fullHistory)gotoPly(0); };
-document.getElementById('navEnd').onclick=()=>{ if(puzzleMode)return pzNav('end'); if(fullHistory)gotoPly(fullHistory.length); };
+const opBusy=()=>opMode&&!opMode.done; // practising an opening: the line is hidden, so no stepping through it
+document.getElementById('navStart').onclick=()=>{ if(opBusy())return; if(puzzleMode)return pzNav('start'); if(fullHistory)gotoPly(0); };
+document.getElementById('navEnd').onclick=()=>{ if(opBusy())return; if(puzzleMode)return pzNav('end'); if(fullHistory)gotoPly(fullHistory.length); };
 document.getElementById('navPrev').onclick=()=>{
+  if(opBusy())return;
   if(puzzleMode)return pzNav('prev');
   if(fullHistory && excursionPly===null){ if(ply>0)gotoPly(ply-1); }
   else { const und=game.undo(); selected=null; clearJudge(); sfx('move'); afterMove(); if(und)animateMoveObj(und,true); }
 };
-document.getElementById('navNext').onclick=()=>{ if(puzzleMode)return pzNav('next'); if(fullHistory&&excursionPly===null&&ply<fullHistory.length)gotoPly(ply+1); };
+document.getElementById('navNext').onclick=()=>{ if(opBusy())return; if(puzzleMode)return pzNav('next'); if(fullHistory&&excursionPly===null&&ply<fullHistory.length)gotoPly(ply+1); };
 document.getElementById('returnGame').onclick=()=>{
   if(puzzleMode)return;
   if(!fullHistory)return;
@@ -2107,6 +2188,8 @@ document.getElementById('navFlip').onclick=()=>{
 function switchTab(name){
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
   document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));
+  if(name!=='openings'&&opMode)opQuit(false); // leaving the tab ends an opening practice
+  if(name==='openings')opRender();
   if(name==='history')renderHistory();
   if(name==='chesscom')refreshCcStars();
 }
@@ -2126,10 +2209,11 @@ let currentMeSide=null; // 'w'|'b' when the game was imported from your account
 let currentSource=null; // 'chesscom'|'lichess'|null
 let currentGameId=null; // 'chesscom:<url>' / 'lichess:<id>' for imported games (favorites match on it)
 document.getElementById('newGame').onclick=()=>{
+  opMode=null;
   game.reset();fullHistory=null;startFen=null;currentPgn=null;loadedMode=false;selected=null;reviewData=null;excursionPly=null;clearJudge();
-  clearArrow();render();rebuildMoveList();triggerAnalysis();
+  clearArrow();render();rebuildMoveList();triggerAnalysis();opRefresh();
 };
-document.getElementById('undoMove').onclick=()=>{if(puzzleMode)return;const und=game.undo();selected=null;clearJudge();afterMove();if(und)animateMoveObj(und,true);};
+document.getElementById('undoMove').onclick=()=>{if(puzzleMode||opBusy())return;const und=game.undo();selected=null;clearJudge();afterMove();if(und)animateMoveObj(und,true);};
 
 /* ---------- PGN loading (shared) ---------- */
 function loadGameFromPgn(pgn){
@@ -2511,6 +2595,8 @@ function rsBadge(m,title){ return `<span class="rs-badge" style="--c:${m.color}"
    Lines starting with "@" talk to the player ("you") and are only used for your own imported games. */
 const PAWNZO='Pawnzo';
 const PZL={ // review verdicts
+  opWin:['Clean run. The {fam} is in your pocket.','Not one slip. Somebody has been studying.','Straight out of the book. I am almost impressed.','Word for word. The book would like its job back.'],
+  opMeh:['Done — but the book noticed those slips. Run it again until it is clean.','You got there. Now do it without the detours.','Close enough for a clown. Again, and clean this time.','The scenic route still counts. Barely.'],
   clean:['Zero Clown moves?! Somebody check if this is still a circus.','{acc}% accuracy and not a single honk. I\'m almost bored.',
     'Clean game. I had my honk horn ready for nothing.','@Not one Clown move. Who taught you chess — me?',
     'Flawless. The crowd wanted a show and got a lecture.','No blunders, no drama, no fun. Well played, I guess.',
@@ -2650,7 +2736,7 @@ function pawnzoPop(mood,text,sq){ // sq: the square everyone is looking at — h
   pawnzoPopT=setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),320); },1900);
 }
 /* "us": your side in an imported game, the solver in a puzzle, otherwise the side at the bottom of the board */
-function mySide(){ if(puzzleMode)return puzzleMode.solverWhite?'w':'b'; return currentMeSide||(flipped?'b':'w'); }
+function mySide(){ if(opMode)return opMode.side; if(puzzleMode)return puzzleMode.solverWhite?'w':'b'; return currentMeSide||(flipped?'b':'w'); }
 /* brilliant move: badge bounce + square glow + sparkle burst + chime (silent for the opponent's brilliancies) */
 function celebrateBrilliant(sq,silent){
   const cell=boardEl.querySelector(`[data-sq="${sq}"]`); if(!cell)return;
@@ -3575,6 +3661,388 @@ document.getElementById('arrowCount').addEventListener('change',e=>{
   clearArrow();
   if(!(puzzleMode&&!puzzleMode.solved)) triggerAnalysis();
 });
+
+/* ---------- OPENINGS: browse, explore, watch and practise the Lichess opening book (openings.json, CC0) ---------- */
+const OP_POPULAR=[ // family → [whose opening it is, what it is about]
+  ['Italian Game','w','Fast development and a bishop aimed at f7. The classic first opening.'],
+  ['Ruy Lopez','w','Pressure the knight that guards e5. Rich and strategic, played at every level.'],
+  ['Sicilian Defense','b','Meet 1.e4 with an unbalanced fight from move one. Sharp and ambitious.'],
+  ['French Defense','b','A solid pawn chain, then a counter-attack on d4. Cramped but tough to crack.'],
+  ['Caro-Kann Defense','b','A rock-solid reply to 1.e4 that keeps the light-squared bishop free.'],
+  ["Queen's Gambit",'w','Offer a wing pawn to take over the centre. The pawn usually comes back.'],
+  ['London System','w','One easy setup against almost anything: d4, Bf4, e3 and c3.'],
+  ["King's Indian Defense",'b','Let White build a big centre, then attack it. A fighting answer to 1.d4.'],
+  ['Scandinavian Defense','b','Challenge e4 at once. Simple plans and little theory.'],
+  ['Vienna Game','w','A calm second move that keeps the f-pawn free for an attack.'],
+  ['Scotch Game','w','Open the centre early with d4. Direct and easy to understand.'],
+  ["Queen's Gambit Declined",'b','Keep the centre pawn and stay solid. The classical answer to the Queen\'s Gambit.'],
+  ['Slav Defense','b','Hold d5 with the c-pawn and keep the bishop free. Very reliable.'],
+  ["Petrov's Defense",'b','Counter-attack e4 instead of defending e5. Symmetrical and solid.'],
+  ["King's Gambit",'w','Give up the f-pawn for open lines and a fast attack. Romantic and risky.'],
+  ['English Opening','w','Fight for d5 from the flank. Flexible and positional.'],
+  ['Four Knights Game','w','Both sides develop naturally. Calm and principled.'],
+  ['Pirc Defense','b','Give White the centre for now and strike back at it later.'],
+  ['Dutch Defense','b','Grab e4 with the f-pawn and play for a kingside attack.'],
+  ['Nimzo-Indian Defense','b','Pin the knight to fight for e4. One of the most respected defences to 1.d4.'],
+  ['Grünfeld Defense','b','Invite a big white centre, then hit it with pieces and pawns.'],
+  ['Alekhine Defense','b','Tempt the white pawns forward and attack them once they are overextended.'],
+  ['Philidor Defense','b','Defend e5 with a pawn. Compact and solid, a little passive.'],
+  ['Danish Gambit','w','Two pawns for a pair of raking bishops. Dangerous if Black gets greedy.'],
+  ['Englund Gambit','b','A tricky pawn sacrifice against 1.d4, full of traps. Fun, not fully sound.'],
+  ['Catalan Opening','w','Queen\'s Gambit plus a fianchettoed bishop pressing down the long diagonal.'],
+  ['Réti Opening','w','Develop first, attack the centre from the side. A modern, flexible start.'],
+];
+const OP_CHIPS=[['popular','Popular'],['e4','1.e4'],['d4','1.d4'],['other','Other first moves'],['gambit','Gambits'],['learned','✓ Learned']];
+const OP_LEARNED='opLearned_v1';
+let OP=null;                                   // {root (move trie), fams, rows}
+const opView={chip:'popular',q:'',fam:null,line:null,vq:'',more:false};
+let opMode=null;                               // practice: {row, sans, idx, side, busy, miss, hints, hintStep, wrongHere, done}
+let opWatchT=null;
+const opStrip=s=>s.replace(/[+#]/g,'');
+const opNum=(sans,from)=>sans.map((s,i)=>{ i+=from||0; return i%2?s:(i/2+1)+'.'+s; }).join(' ');
+function opLearned(){ try{ return JSON.parse(localStorage.getItem(OP_LEARNED)||'{}')||{}; }catch(e){ return {}; } }
+function opBuild(db){
+  const root={c:{},k:0}, fams=new Map(), rows=[];
+  for(const [line,[eco,name]] of db){
+    const sans=line.split(' '), row={eco,name,line,sans,n:sans.length};
+    rows.push(row);
+    let nd=root; nd.k++;
+    for(const s of sans){ nd=nd.c[s]||(nd.c[s]={c:{},k:0}); nd.k++; }
+    nd.row=row;
+    const fn=name.split(':')[0];
+    let f=fams.get(fn); if(!f)fams.set(fn,f={name:fn,rows:[]});
+    f.rows.push(row); row.fam=f;
+  }
+  for(const f of fams.values()){
+    f.rows.sort((a,b)=>a.line<b.line?-1:a.line>b.line?1:0); // move order keeps related lines together
+    const exact=f.rows.filter(r=>r.name===f.name).sort((a,b)=>a.n-b.n)[0];
+    if(exact){ f.base=exact.sans; f.baseRow=exact; }
+    else { // no row carries the bare family name: the moves most of its lines share
+      const pre=[];
+      for(;;){
+        const cnt={};
+        for(const r of f.rows) if(r.n>pre.length&&pre.every((s,i)=>r.sans[i]===s)) cnt[r.sans[pre.length]]=(cnt[r.sans[pre.length]]||0)+1;
+        const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+        if(!top||top[1]<f.rows.length*0.6)break;
+        pre.push(top[0]);
+      }
+      f.base=pre.length?pre:f.rows[0].sans.slice(0,1);
+    }
+    const ecos=f.rows.map(r=>r.eco).sort();
+    f.eco=ecos[0]===ecos[ecos.length-1]?ecos[0]:ecos[0]+'–'+ecos[ecos.length-1];
+    const pop=OP_POPULAR.find(p=>p[0]===f.name);
+    f.side=pop?pop[1]:/Defense|Countergambit/.test(f.name)?'b':'w';
+    f.blurb=pop?pop[2]:'';
+  }
+  OP={root,fams,rows};
+}
+function opNodeAt(sans){ let nd=OP.root; for(const s of sans){ nd=nd.c[s]; if(!nd)return null; } return nd; }
+function opNodeName(nd){ // the node's own name, or the nearest named line below it
+  if(nd.row)return nd.row.name;
+  if(nd.nm)return nd.nm;
+  let q=[nd];
+  while(q.length){ const nx=[]; for(const x of q){ if(x.row)return nd.nm=x.row.name; for(const k in x.c)nx.push(x.c[k]); } q=nx; }
+  return '';
+}
+function opRow(){ return OP&&opView.line?OP.rows.find(r=>r.line===opView.line)||null:null; }
+function opMini(sans){ // thumbnail of the position after the moves
+  const g=new Chess(); for(const s of sans)g.move(s);
+  const bt=BOARD_THEMES.find(t=>t[0]===uiPrefs.board)||BOARD_THEMES[0], b=g.board();
+  let h=`<span class="op-mini" style="--l:${bt[2]};--d:${bt[3]}">`;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){ const p=b[r][c];
+    h+=`<i${(r+c)%2?' class="od"':''}${p?` style="background-image:url(${pieceSrc(p.color,p.type)})"`:''}></i>`; }
+  return h+'</span>';
+}
+function opFamCard(f){
+  const done=opLearned(), n=f.rows.filter(r=>done[r.line]).length;
+  return `<button class="op-fam" data-fam="${esc(f.name)}">${opMini(f.base)}<span class="op-fam-x">
+    <span class="op-fam-t"><b>${esc(f.name)}</b><span class="op-side ${f.side}">${f.side==='w'?'White':'Black'}</span></span>
+    <span class="op-fam-m">${opNum(f.base)}</span>
+    ${f.blurb?`<span class="op-fam-d">${esc(f.blurb)}</span>`:''}
+    <span class="op-fam-f">${f.eco} · ${f.rows.length} line${f.rows.length>1?'s':''}${n?` · <span class="op-ok">✓ ${n} learned</span>`:''}</span></span></button>`;
+}
+function opRowHtml(r,full){
+  const done=opLearned()[r.line]||'', fam=r.fam.name;
+  const label=full?r.name:(r.name.length>fam.length?r.name.slice(fam.length+2):'Main line');
+  return `<button class="op-row${r.line===opView.line?' cur':''}" data-line="${r.line}"><span class="op-row-n">${esc(label)}</span>
+    <span class="op-row-m">${opNum(r.sans)}</span>${done?`<span class="op-ok" title="Learned as ${done==='wb'?'both sides':done==='w'?'White':'Black'}">✓</span>`:''}</button>`;
+}
+function opSearch(q){
+  const toks=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const moves=q.replace(/\d+\.+/g,' ').trim().split(/\s+/).join(' ');
+  const fams=[...OP.fams.values()].filter(f=>toks.every(t=>f.name.toLowerCase().includes(t))).sort((a,b)=>b.rows.length-a.rows.length);
+  const rows=OP.rows.filter(r=>{ const n=r.name.toLowerCase();
+    return toks.every(t=>n.includes(t))||r.eco.toLowerCase()===q.toLowerCase()||(moves.length>1&&r.line.startsWith(moves)); })
+    .sort((a,b)=>a.n-b.n||(a.name<b.name?-1:1));
+  return {fams,rows};
+}
+function opRenderHome(){
+  document.getElementById('opChips').innerHTML=OP_CHIPS.map(([id,l])=>`<button data-chip="${id}"${!opView.q&&opView.chip===id?' class="active"':''}>${l}</button>`).join('');
+  const box=document.getElementById('opList'); let h='';
+  const famList=fs=>fs.length?`<div class="op-grid">${fs.map(opFamCard).join('')}</div>`:'';
+  const rowList=(rs,cap)=>(rs.length?`<div class="op-rows">${rs.slice(0,cap).map(r=>opRowHtml(r,true)).join('')}</div>`:'')+
+    (rs.length>cap?`<p class="small">Showing ${cap} of ${rs.length} — type more to narrow it down.</p>`:'');
+  if(opView.q){
+    const res=opSearch(opView.q);
+    h=res.fams.length||res.rows.length?famList(res.fams.slice(0,6))+(res.fams.length&&res.rows.length?'<div class="op-sep small">Lines</div>':'')+rowList(res.rows,80)
+      :pawnzoNote('think','Never heard of it. Try a name, an ECO code like C50, or moves like "e4 e5 Nf3".');
+  } else if(opView.chip==='popular'){
+    h=famList(OP_POPULAR.map(p=>OP.fams.get(p[0])).filter(Boolean));
+  } else if(opView.chip==='gambit'){
+    const seen=new Set(), rs=OP.rows.filter(r=>/Gambit/.test(r.name)).sort((a,b)=>a.n-b.n).filter(r=>!seen.has(r.name)&&seen.add(r.name))
+      .sort((a,b)=>a.name<b.name?-1:1);
+    h=`<p class="small">${rs.length} gambits — a pawn (or more) for the attack.</p>`+rowList(rs,500);
+  } else if(opView.chip==='learned'){
+    const done=opLearned(), rs=OP.rows.filter(r=>done[r.line]);
+    h=rs.length?rowList(rs,500):pawnzoNote('think','Nothing learned yet. Pick an opening, hit Practise, and get through a line without a slip.');
+  } else {
+    const fs=[...OP.fams.values()].filter(f=>opView.chip==='other'?!/^[ed]4$/.test(f.base[0]):f.base[0]===opView.chip).sort((a,b)=>b.rows.length-a.rows.length);
+    h=famList(fs);
+  }
+  box.innerHTML=h;
+}
+function opCurHtml(){ // the selected line: its moves (tap to jump) and what you can do with it
+  const row=opRow(); if(!row)return '';
+  const live=fullHistory&&excursionPly===null&&fullHistory.join(' ')===row.line;
+  const done=opLearned()[row.line]||'', side=row.fam.side;
+  const btn=s=>`<button class="btn${s===side?'':' sec'}" data-prac="${s}">${done.includes(s)?'✓ ':''}Practise as ${s==='w'?'White':'Black'}</button>`;
+  return `<div class="op-cur-t"><b>${esc(row.name)}</b> <span class="op-eco">${row.eco}</span></div>
+    <div class="moves op-moves">${row.sans.map((s,i)=>(i%2?'':`<span class="op-no">${i/2+1}.</span>`)+`<span class="mv${live&&ply===i+1?' cur':''}" data-ply="${i+1}">${s}</span>`).join(' ')}</div>
+    <div class="row op-act"><button class="btn sec" data-watch="1">▶ Watch</button>${btn(side)}${btn(side==='w'?'b':'w')}</div>`;
+}
+function opExplorerHtml(){ // named continuations from whatever is on the board
+  if(!OP||puzzleMode||startFen)return '';
+  const sans=game.history().map(opStrip), nd=opNodeAt(sans), det=sans.length?detectOpening(sans):null;
+  const kids=nd?Object.entries(nd.c).sort((a,b)=>b[1].k-a[1].k):[];
+  const pre=(Math.floor(sans.length/2)+1)+(sans.length%2?'…':'.');
+  let h=`<div class="op-exp"><div class="op-exp-h"><span class="small">On the board</span> <b>${sans.length?(det?esc(det.name):'Unnamed position'):'Starting position'}</b>${det&&det.eco?` <span class="op-eco">${det.eco}</span>`:''}</div>`;
+  if(!kids.length) h+=`<div class="small">${nd?'That is the end of this book line.':'Out of book — no named opening continues from here.'}</div>`;
+  else {
+    const cap=opView.more?kids.length:6;
+    h+=`<div class="small op-exp-t">Book moves from here</div><div class="op-next">`+kids.slice(0,cap).map(([san,ch])=>{
+      let nm=opNodeName(ch); if(det&&(nm.startsWith(det.name+': ')||nm.startsWith(det.name+', ')))nm=nm.slice(det.name.length+2);
+      return `<button class="op-mv" data-san="${san}"><b>${pre}${san}</b><span>${ch.row?'':'→ '}${esc(nm)}</span><i>${ch.k}</i></button>`; }).join('')+
+      (kids.length>cap?`<button class="op-mv op-more" data-more="1"><span>+ ${kids.length-cap} more moves</span></button>`:'')+`</div>`;
+  }
+  return h+'</div>';
+}
+function opRenderVarList(){
+  const f=OP.fams.get(opView.fam); if(!f)return;
+  const toks=opView.vq.toLowerCase().split(/\s+/).filter(Boolean);
+  const rs=toks.length?f.rows.filter(r=>{ const n=r.name.toLowerCase(); return toks.every(t=>n.includes(t)); }):f.rows;
+  document.getElementById('opVarList').innerHTML=rs.length?rs.map(r=>opRowHtml(r,false)).join(''):'<p class="small">No line with that name here.</p>';
+}
+function opRenderFamily(){
+  const f=OP.fams.get(opView.fam); if(!f){ opView.fam=null; return opRender(); }
+  const n=f.rows.filter(r=>opLearned()[r.line]).length;
+  document.getElementById('opFam').innerHTML=`<button class="op-back" id="opBack">‹ All openings</button>
+    <div class="op-head"><h3>${esc(f.name)} <span class="op-side ${f.side}">${f.side==='w'?'White':'Black'}</span></h3>
+      <div class="small">${f.eco} · ${f.rows.length} line${f.rows.length>1?'s':''}${n?` · <span class="op-ok">✓ ${n} learned</span>`:''}</div>
+      ${f.blurb?`<p class="op-blurb">${esc(f.blurb)}</p>`:''}</div>
+    <div class="op-cur" id="opCur"></div><div id="opExpF"></div>
+    <div class="op-vh"><b>Lines</b>${f.rows.length>8?`<input type="text" id="opVarQ" placeholder="Filter ${f.rows.length} lines…" value="${esc(opView.vq)}" autocomplete="off">`:''}</div>
+    <div class="op-rows" id="opVarList"></div>`;
+  opRenderVarList(); opRefresh();
+}
+function opRenderPractice(){
+  const om=opMode;
+  document.getElementById('opPrac').innerHTML=`<div class="op-head"><h3>${esc(om.row.name)}</h3>
+      <div class="small">Practice · you play <b>${om.side==='w'?'White':'Black'}</b> · ${om.row.eco}</div></div>
+    <div class="op-prog"><div id="opProg"></div></div>
+    <div id="opSoFar" class="small op-sofar"></div>
+    <div id="opStatus" class="op-status"></div>
+    <div class="row" id="opPracBtns"><button class="btn sec" id="opHint">💡 Hint</button><button class="btn sec" id="opShowMv">Show move</button>
+      <button class="btn sec" id="opRestart">↻ Restart</button><button class="btn sec" id="opExit">Exit</button></div>
+    <div id="opResult"></div>`;
+  opPaintProgress();
+}
+function opRender(){
+  const show=id=>['opHome','opFam','opPrac'].forEach(x=>document.getElementById(x).hidden=x!==id);
+  if(!OP){
+    show('opHome'); document.getElementById('opList').innerHTML='<p class="small">Opening the book…</p>';
+    ensureOpenings().then(db=>{ if(db){ if(!OP)opBuild(db); opRender(); }
+      else document.getElementById('opList').innerHTML=pawnzoNote('sad','I could not open the opening book. Check your connection and try again.'); });
+    return;
+  }
+  if(opMode){ show('opPrac'); opRenderPractice(); opPrompt(); return; }
+  if(opView.fam){ show('opFam'); opRenderFamily(); return; }
+  show('opHome'); opRenderHome(); opRefresh();
+}
+function opRefresh(){ // the board changed: keep the explorer and the selected line's cursor in step
+  if(!OP||opMode||!document.getElementById('tab-openings').classList.contains('active'))return;
+  if(opView.fam){
+    const cur=document.getElementById('opCur'), ex=document.getElementById('opExpF');
+    if(cur)cur.innerHTML=opCurHtml(); if(ex)ex.innerHTML=opExplorerHtml();
+  } else document.getElementById('opExp').innerHTML=game.history().length?opExplorerHtml():'';
+}
+function opShow(row,at){ // put a line on the board as a game you can step through
+  clearInterval(opWatchT); opWatchT=null;
+  if(puzzleMode)document.getElementById('pzExit').click();
+  opMode=null;
+  const live=fullHistory&&excursionPly===null&&fullHistory.join(' ')===row.line;
+  if(!live)loadGameFromPgn(opNum(row.sans));
+  if(at!=null&&at!==ply)gotoPly(at);
+}
+function opOpenFamily(name,line){
+  const f=OP.fams.get(name); if(!f)return;
+  opView.fam=name; opView.vq=''; opView.more=false;
+  const row=(line&&f.rows.find(r=>r.line===line))||f.baseRow||f.rows.find(r=>r.line.startsWith(f.base.join(' ')))||f.rows[0];
+  opView.line=row.line;
+  opShow(row); opRender();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function opSelect(line){
+  const row=OP.rows.find(r=>r.line===line); if(!row)return;
+  if(opView.fam!==row.fam.name)return opOpenFamily(row.fam.name,line);
+  opView.line=line; opView.more=false; opShow(row);
+  document.querySelectorAll('#opVarList .op-row').forEach(b=>b.classList.toggle('cur',b.dataset.line===line));
+  opRefresh();
+  if(window.innerWidth<=980)window.scrollTo({top:0,behavior:'smooth'}); // phone: the board is above the list
+}
+function opWatch(){ // plays the selected line from the first move
+  const row=opRow(); if(!row)return;
+  opShow(row,0); let n=0;
+  opWatchT=setInterval(()=>{
+    const ok=fullHistory&&fullHistory.join(' ')===row.line&&ply===n&&excursionPly===null&&!opMode&&!puzzleMode&&n<row.n;
+    if(!ok){ clearInterval(opWatchT); opWatchT=null; return; }
+    gotoPly(++n);
+  },850);
+}
+/* practice: you play one side of the line from move one, the app answers with the book move */
+function opStatus(t){ const el=document.getElementById('opStatus'); if(el)el.innerHTML=t; }
+function opPaintProgress(){
+  const om=opMode; if(!om)return;
+  const bar=document.getElementById('opProg'), sf=document.getElementById('opSoFar');
+  if(bar)bar.style.width=Math.round(100*om.idx/om.sans.length)+'%';
+  if(sf)sf.textContent=om.idx?opNum(om.sans.slice(0,om.idx)):'';
+}
+function opPrompt(){
+  const om=opMode; if(!om)return; opPaintProgress();
+  if(om.done||om.busy)return;
+  const det=om.idx?detectOpening(om.sans.slice(0,om.idx)):null;
+  opStatus(`<b>Your move</b> — move ${Math.floor(om.idx/2)+1} as ${om.side==='w'?'White':'Black'}.${det?` <span class="small">So far: ${esc(det.name)}</span>`:''}`);
+}
+function opStartPractice(side,row){
+  row=row||opRow(); if(!row)return;
+  clearInterval(opWatchT); opWatchT=null;
+  if(puzzleMode)document.getElementById('pzExit').click();
+  opView.line=row.line; opView.fam=row.fam.name;
+  opMode={row,sans:row.sans,idx:0,side,busy:false,miss:0,hints:0,hintStep:0,wrongHere:0,done:false};
+  game.reset(); fullHistory=null; startFen=null; currentPgn=null; currentGameId=null; currentMeSide=null; loadedMode=false; selected=null;
+  reviewData=null; reviewEvals=null; reviewAccuracy=null; excursionPly=null; pzBadge=null; clearJudge(); clearMarks();
+  document.getElementById('reviewList').innerHTML='';
+  flipped=side==='b';
+  render(); rebuildMoveList(); paintEvalBar(); triggerAnalysis(); // (practice: stops the engine and clears its arrows)
+  opRender();
+  if(side==='b')opReply();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function opReply(){
+  const om=opMode; om.busy=true;
+  setTimeout(()=>{
+    if(opMode!==om)return;
+    const mv=game.move(om.sans[om.idx]); om.idx++; om.busy=false; om.hintStep=0; om.wrongHere=0; pzBadge=null;
+    render(); if(mv){ sfxFor(mv); animateMoveObj(mv,false); }
+    if(om.idx>=om.sans.length)opFinish(); else opPrompt();
+  },om.idx?600:500);
+}
+function opWanted(){ const om=opMode; return game.moves({verbose:true}).find(m=>opStrip(m.san)===om.sans[om.idx])||null; }
+function openingTry(mv,noAnim){
+  const om=opMode; if(om.busy)return true;
+  clearArrow();
+  const want=opWanted(), promo=want&&want.promotion||'q';
+  const t=new Chess(game.fen()), tm=t.move({from:mv.from,to:mv.to,promotion:promo});
+  const tried=tm?opStrip(tm.san):'';
+  if(!want||tried!==om.sans[om.idx]){ // play it with a ✗, then take it back
+    selected=null; om.busy=true; om.miss++; om.wrongHere++;
+    const tmp=game.move({from:mv.from,to:mv.to,promotion:promo});
+    pzBadge={sq:mv.to,ok:false,fresh:true};
+    render(); if(tmp){ sfxFor(tmp); if(!noAnim)animateMoveObj(tmp,false); }
+    const nd=opNodeAt(om.sans.slice(0,om.idx)), alt=nd&&nd.c[tried];
+    opStatus(alt?`✗ <b>${esc(tried)}</b> is book too (${esc(opNodeName(alt))}) — but this line plays something else.`
+               :`✗ <b>${esc(tried)}</b> is not the book move here — try again.`);
+    if(window.NativeBridge)NativeBridge.haptic('error');
+    setTimeout(()=>{
+      if(opMode!==om)return;
+      const back=tmp?game.undo():null; pzBadge=null; render();
+      if(back)animateMoveObj(back,true);
+      om.busy=false;
+      if(om.wrongHere>=3)opHint(); // three slips on one move: point at the piece
+    },750);
+    return true;
+  }
+  const made=game.move({from:mv.from,to:mv.to,promotion:promo});
+  pzBadge={sq:mv.to,ok:true,fresh:true};
+  sfxFor(made); selected=null; om.idx++; om.hintStep=0; om.wrongHere=0;
+  render(); if(!noAnim)animateMoveObj(made,false);
+  opPaintProgress();
+  if(om.idx>=om.sans.length){ opFinish(); return true; }
+  opStatus('✓ Book move.');
+  opReply();
+  return true;
+}
+function opHint(showMove){
+  const om=opMode; if(!om||om.done||om.busy)return;
+  const want=opWanted(); if(!want)return;
+  om.hints++; om.hintStep=showMove?2:om.hintStep+1;
+  if(om.hintStep===1){
+    const cell=boardEl.querySelector(`[data-sq="${want.from}"]`);
+    if(cell){ cell.classList.add('sel'); setTimeout(()=>cell.classList.remove('sel'),1100); }
+    opStatus('💡 Move the highlighted piece. Tap Hint again to see the move.');
+  } else { drawArrows([{uci:want.from+want.to,o:0.85,w:0.18}]); opStatus(`💡 The book move is <b>${esc(want.san)}</b>.`); }
+}
+function opFinish(){
+  const om=opMode; om.done=true; om.busy=false;
+  const clean=!om.miss&&!om.hints;
+  if(clean){ const st=opLearned(), cur=st[om.row.line]||'';
+    if(!cur.includes(om.side)){ st[om.row.line]=(cur+om.side).split('').sort().reverse().join('');
+      try{ localStorage.setItem(OP_LEARNED,JSON.stringify(st)); }catch(e){} } }
+  sfx('promote'); if(window.NativeBridge)NativeBridge.haptic('success');
+  opPaintProgress();
+  opStatus(clean?'🎉 <b>Line complete</b> — not a single slip.':`✓ <b>Line complete</b> — ${om.miss} slip${om.miss===1?'':'s'}${om.hints?`, ${om.hints} hint${om.hints===1?'':'s'}`:''}.`);
+  const rows=om.row.fam.rows, next=rows[rows.indexOf(om.row)+1];
+  const say=pawnzoFill(pawnzoPick(clean?'opWin':'opMeh'),{fam:om.row.fam.name});
+  document.getElementById('opPracBtns').style.display='none';
+  document.getElementById('opResult').innerHTML=pawnzoNote(clean?'happy':'think',say)+
+    `<div class="row"><button class="btn${clean?' sec':''}" id="opAgain">↻ Again</button>
+      <button class="btn sec" id="opSwap">⇄ Play ${om.side==='w'?'Black':'White'}</button>
+      ${next?`<button class="btn${clean?'':' sec'}" id="opNextLine" title="${esc(next.name)}">Next line ▸</button>`:''}
+      <button class="btn sec" id="opExit2">Back to lines</button></div>`;
+  if(clean&&celebrationsOn())neonBurstAt(boardEl,36);
+  triggerAnalysis(); // the engine may speak again — explore freely
+}
+function opQuit(back){ // leave practice; back: return to the line's page
+  if(!opMode)return;
+  const row=opMode.row; opMode=null; pzBadge=null; clearArrow();
+  if(back){ opView.fam=row.fam.name; opView.line=row.line; opShow(row); opRender(); }
+  else { render(); triggerAnalysis(); }
+}
+(function(){ // one set of listeners for the whole tab
+  const pane=document.getElementById('tab-openings');
+  let qT=null;
+  pane.addEventListener('input',e=>{
+    if(e.target.id==='opSearch'){ clearTimeout(qT); qT=setTimeout(()=>{ opView.q=e.target.value.trim(); if(OP)opRenderHome(); },140); }
+    if(e.target.id==='opVarQ'){ opView.vq=e.target.value.trim(); opRenderVarList(); }
+  });
+  pane.addEventListener('click',e=>{
+    const b=e.target.closest('button,.mv'); if(!b||!OP)return;
+    if(b.dataset.chip){ opView.chip=b.dataset.chip; opView.q=''; document.getElementById('opSearch').value=''; opRenderHome(); }
+    else if(b.dataset.fam)opOpenFamily(b.dataset.fam);
+    else if(b.dataset.line)opSelect(b.dataset.line);
+    else if(b.dataset.more){ opView.more=true; opRefresh(); }
+    else if(b.dataset.san){ const m=game.moves({verbose:true}).find(x=>opStrip(x.san)===b.dataset.san); if(m)tryMove(m.from,m.to); }
+    else if(b.dataset.ply){ const row=opRow(); if(row)opShow(row,+b.dataset.ply); }
+    else if(b.dataset.watch)opWatch();
+    else if(b.dataset.prac)opStartPractice(b.dataset.prac);
+    else if(b.id==='opBack'){ clearInterval(opWatchT); opView.fam=null; opView.more=false; opRender(); }
+    else if(b.id==='opHint')opHint();
+    else if(b.id==='opShowMv')opHint(true);
+    else if(b.id==='opRestart'||b.id==='opAgain')opStartPractice(opMode.side,opMode.row);
+    else if(b.id==='opSwap')opStartPractice(opMode.side==='w'?'b':'w',opMode.row);
+    else if(b.id==='opNextLine'){ const rows=opMode.row.fam.rows; opStartPractice(opMode.side,rows[rows.indexOf(opMode.row)+1]); }
+    else if(b.id==='opExit'||b.id==='opExit2')opQuit(true);
+  });
+})();
 
 /* ---------- boot ---------- */
 try{
