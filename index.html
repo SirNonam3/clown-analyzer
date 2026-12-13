@@ -1224,7 +1224,7 @@ function pump(){
   if(!engineReady||current||!engineQueue.length)return;
   current=engineQueue.shift();
   current.lastByPv={};
-  const mpv=wantedMultiPV(); // engine is idle here, so changing options is safe
+  const mpv=current.mpv||wantedMultiPV(); // engine is idle here, so changing options is safe
   if(mpv!==engineMultiPV){ engine.postMessage('setoption name MultiPV value '+mpv); engineMultiPV=mpv; }
   engine.postMessage('position fen '+current.fen);
   engine.postMessage('go depth '+current.depth);
@@ -1332,6 +1332,7 @@ let loadedMode=false;// true when viewing an imported game
 let flipped=false;
 let selected=null;   // selected square
 let excursionPly=null; // ply where the user left the loaded game to try their own moves
+const EXTRA_LINES=8;    // candidate moves looked at in the background once the main analysis is done
 let liveAnal=null;     // latest engine data for the current position {fen, evW, best, secondEvW}
 let pendingJudge=null; // user just moved; classify once the new position's analysis lands
 let liveBadge=null;    // {sq, cat} quality badge for the user's tried move
@@ -1589,6 +1590,8 @@ function tryMove(from,to,noAnim){
       sac:isSacrifice(game.fen(),made.color,made.to,capVal),
       trivialRecap:!!(made.captured&&prevMv&&prevMv.captured&&prevMv.to===made.to),
       legalCount};
+    const known=snap.lines&&snap.lines[pendingJudge.playedUci]; // the engine already had a line for this move
+    if(known&&known.d>=snap.need){ const fa=pendingJudge.fenAfter; setTimeout(()=>judgePending(fa,known.evW,true),0); }
   }
   afterMove();
   if(!noAnim)animateMoveObj(made,false);
@@ -1748,9 +1751,11 @@ function triggerAnalysis(){
       if(m.pv) setBest(prettyPV(fen,m.pv.slice(0,1))[0]||m.pv[0], prettyPV(fen,m.pv.slice(0,6)).join(' '));
     }
     if(byPv){ // keep a snapshot of this position's analysis (used to judge the next tried move)
+      const lines={}; // every move the engine has a line for: its eval is already known, so trying it can be judged at once
+      for(const k in byPv){ const p=byPv[k]; if(p&&p.pv&&p.pv[0])lines[p.pv[0].toLowerCase()]={evW:toW(sv(p)),d:p.depth||0}; }
       liveAnal={fen, evW:byPv[1]?toW(sv(byPv[1])):0,
         best:(byPv[1]&&byPv[1].pv)?byPv[1].pv[0]:null,
-        secondEvW:byPv[2]?toW(sv(byPv[2])):null};
+        secondEvW:byPv[2]?toW(sv(byPv[2])):null, lines, need:Math.max(10,depth-2)};
     }
     const nArrows=arrowsWanted();
     if(byPv && nArrows>0){
@@ -1778,11 +1783,23 @@ function triggerAnalysis(){
     showEval(m,turn);
     document.getElementById('depthText').textContent='(final d'+(m.depth||'')+')';
     console.log('[analysis] best '+document.getElementById('bestText').textContent+' depth '+(m.depth||'?'));
+    // Engine is idle on this position now: look at more candidate moves in the background (nothing is drawn),
+    // so that trying one of them gets its verdict immediately instead of after a fresh search.
+    if(bm&&(m.depth||0)>=depth&&!engineQueue.length&&!reviewRunning&&liveAnal&&liveAnal.fen===fen&&!puzzleMode&&game.moves().length>wantedMultiPV()){
+      engineQueue.push({fen,depth:liveAnal.need,mpv:EXTRA_LINES,onInfo:(m2,byPv2)=>{
+        if(!liveAnal||liveAnal.fen!==fen)return;
+        for(const k in byPv2){ const p=byPv2[k]; if(!p||!p.pv||!p.pv[0]||(p.depth||0)<liveAnal.need)continue;
+          const u=p.pv[0].toLowerCase(), old=liveAnal.lines[u];
+          if(!old||old.d<=p.depth)liveAnal.lines[u]={evW:toW(sv(p)),d:p.depth}; }
+      },onDone:()=>{}});
+    }
   });
 }
-function judgePending(fen,afterEvW){ // classify the move the user just played once its resulting position is evaluated
+function judgePending(fen,afterEvW,early){ // classify the move the user just played once its resulting position is evaluated
+  // early = verdict from a line the engine already had for this move: shown at once, then checked again
+  // (and corrected if needed) when the new position has had its own full analysis
   if(!(pendingJudge && pendingJudge.fenAfter===fen))return;
-  const j=pendingJudge; pendingJudge=null;
+  const j=pendingJudge; if(!early)pendingJudge=null;
   const sign=j.moverWhite?1:-1;
   const wb=winPct(sign*j.beforeEvW), wa=winPct(sign*afterEvW);
   const gapWl=(j.secondEvW!=null)?(wb-winPct(sign*j.secondEvW)):0;
@@ -1794,6 +1811,7 @@ function judgePending(fen,afterEvW){ // classify the move the user just played o
     matLead:j.matLead, endgame:j.endgame, oppErred:j.oppErred,
     evalPrevMover:j.prevBeforeEvW==null?null:sign*j.prevBeforeEvW});
   lastLiveJudge={fenAfter:j.fenAfter, cat, beforeEvW:j.beforeEvW};
+  if(early)j.shown=cat; else if(j.shown===cat)return; // the full analysis agrees with what is already on screen
   showJudge(j.san, j.to, cat);
 }
 function showJudge(san,sq,cat){
