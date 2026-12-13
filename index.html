@@ -416,6 +416,7 @@ body[data-tab=home] #returnGame,body[data-tab=chesscom] #returnGame,body[data-ta
 .dy-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px} .dy-streak{font-size:12px;color:var(--muted);font-weight:600}
 .dy-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:none;border-top:1px solid var(--border);color:var(--text);font-family:inherit;font-size:14px;text-align:left;cursor:pointer;padding:4px 0}
 .dy-head+.dy-row{border-top:none}
+.op-due{background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:9px 11px 4px;margin-bottom:10px} .op-due .dy-row{justify-content:space-between} .op-due .hm-k+.dy-row{border-top:none} .op-due .dy-row small{display:block;margin:2px 0 0}
 .dy-row i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;color:#fff}
 .dy-row.ok i{background:var(--good,#3fae5a);border-color:var(--good,#3fae5a)} .dy-row.ok span{color:var(--muted);text-decoration:line-through}
 .dy-row small{color:var(--muted);margin-left:6px;text-decoration:none;display:inline-block} .dy-done{font-size:13px;font-weight:600;padding:6px 0 4px;border-top:1px solid var(--border)}
@@ -1553,7 +1554,7 @@ function tryMove(from,to,noAnim){
   if(fullHistory && excursionPly===null) excursionPly=ply;
   // snapshot the current position's analysis before the move changes it
   const fenBefore=game.fen();
-  const snap=(!botMode&&liveAnal&&liveAnal.fen===fenBefore)?liveAnal:null; // no judging during a bot game
+  const snap=(!(botMode&&!botMode.over)&&liveAnal&&liveAnal.fen===fenBefore)?liveAnal:null; // no judging during a bot game
   const legalCount=game.moves().length;
   const hist=game.history({verbose:true});
   const prevMv=hist.length?hist[hist.length-1]:null;
@@ -1587,7 +1588,7 @@ function tryMove(from,to,noAnim){
   }
   afterMove();
   if(!noAnim)animateMoveObj(made,false);
-  if(botMode)botTurn();
+  if(botMode&&!botMode.over)botTurn();
   return true;
 }
 function squareFromPoint(x,y){
@@ -2158,7 +2159,7 @@ function pzShowResult(kind){ // kind: 'win' | 'loss' | 'shown'
     funSound('chime'); neonBurstAt(boardEl,110);
     if(pm.rated&&pzNewBest){ setTimeout(()=>neonBurstAt(boardEl,170),450); pzNewBest=false; }
   }
-  dailyMark('pz');
+  if(kind!=='shown')dailyMark('pz');
   try{ stickersAfterPuzzle(kind==='win'&&pm.themes.some(t=>/^mate/.test(t))); }catch(e){ console.warn('stickers',e); }
   document.getElementById('pzResult').innerHTML=`<div class="pz-result ${kind==='win'?'win':'loss'}">
     <div class="pz-res-head">${head} ${delta}</div>
@@ -2357,6 +2358,7 @@ document.getElementById('navStart').onclick=()=>{ if(opBusy())return; if(puzzleM
 document.getElementById('navEnd').onclick=()=>{ if(opBusy())return; if(puzzleMode)return pzNav('end'); if(fullHistory)gotoPly(fullHistory.length); };
 document.getElementById('navPrev').onclick=()=>{
   if(opBusy())return;
+  if(botMode&&!botMode.over)return; // a live bot game: the Undo button takes a move back, the arrows do nothing
   if(puzzleMode)return pzNav('prev');
   if(fullHistory && excursionPly===null){ if(ply>0)gotoPly(ply-1); }
   else { const und=game.undo(); selected=null; clearJudge(); sfx('move'); afterMove(); if(und)animateMoveObj(und,true); }
@@ -3674,10 +3676,10 @@ function insightsHtml(mine){
 let botMode=null, botEngine=null, botSeq=0;
 const BOT_SLIP={400:0.45,700:0.3,1000:0.17,1200:0.08}; // chance of a random move per turn, below the engine's floor
 function botStatus(html){ const el=document.getElementById('botStatus'); if(el)el.innerHTML=html||''; }
+function botKill(){ try{ if(botEngine)botEngine.terminate(); }catch(e){} botEngine=null; }
 function botStop(){
   if(!botMode)return;
-  botMode=null; botSeq++;
-  try{ if(botEngine)botEngine.postMessage('stop'); }catch(e){}
+  botMode=null; botSeq++; botKill();
   botStatus(''); const b=document.getElementById('botStart'); if(b)b.textContent='Play against the bot';
 }
 function botStartGame(){
@@ -3686,10 +3688,9 @@ function botStartGame(){
   const elo=+document.getElementById('botElo').value, pick=document.getElementById('botSide').value;
   const side=pick==='r'?(Math.random()<0.5?'w':'b'):pick;
   document.getElementById('newGame').onclick(); // clean board (also ends any earlier bot game)
-  if(!botEngine){
-    try{ botEngine=makeSF(); botEngine.postMessage('uci'); }catch(e){ botStatus('The bot could not start on this device.'); return; }
-    botEngine.onerror=()=>{ botEngine=null; if(botMode){ botMode.busy=false; botStatus('The bot stopped working. Start a new game to try again.'); } };
-  }
+  botKill();
+  try{ botEngine=makeSF(); botEngine.postMessage('uci'); }catch(e){ botEngine=null; botStatus('The bot could not start on this device.'); return; }
+  botEngine.onerror=()=>{ botKill(); if(botMode&&!botMode.over){ botMode.busy=false; botMode.dead=true; botStatus('The bot stopped working. Tap Start over to try again.'); } };
   const lim=elo>=1320&&elo<2800;
   botEngine.postMessage('ucinewgame');
   botEngine.postMessage('setoption name UCI_LimitStrength value '+(lim?'true':'false'));
@@ -3705,10 +3706,15 @@ function botTurn(){ // after any move: is it over, is it the bot's move?
   const bm=botMode; if(!bm||bm.over)return;
   if(game.game_over())return botEnd();
   if(game.turn()===bm.side){ botStatus(`Your move. You are <b>${bm.side==='w'?'White':'Black'}</b>. <button class="bot-link" id="botResign">Resign</button>`); return; }
+  if(bm.dead||!botEngine)return;
   bm.busy=true; botStatus('The bot is thinking…');
   const seq=++botSeq, fen=game.fen(), t0=Date.now();
   const play=uci=>{ // keep a human pace: at least ~0.6 s per move
-    setTimeout(()=>{ if(seq!==botSeq||!botMode||game.fen()!==fen)return; botPlay(uci); }, Math.max(0,600-(Date.now()-t0)));
+    setTimeout(()=>{
+      if(seq!==botSeq||!botMode)return; // a newer game or search took over
+      if(game.fen()!==fen){ botMode.busy=false; botTurn(); return; } // position changed under us: think again
+      botPlay(uci);
+    }, Math.max(0,600-(Date.now()-t0)));
   };
   const slip=BOT_SLIP[bm.elo]||0;
   if(Math.random()<slip){ const ms=game.moves({verbose:true}), m=ms[Math.floor(Math.random()*ms.length)]; return play(m.from+m.to+(m.promotion||'')); }
@@ -3719,7 +3725,7 @@ function botTurn(){ // after any move: is it over, is it the bot's move?
 function botPlay(uci){
   const bm=botMode; if(!bm)return;
   let made=uci&&uci.length>=4?game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'}):null;
-  if(!made){ const ms=game.moves({verbose:true}); if(!ms.length)return botEnd(); made=game.move(ms[0]); } // never leave the game stuck
+  if(!made){ console.warn('bot: unusable engine move',uci); const ms=game.moves({verbose:true}); if(!ms.length)return botEnd(); made=game.move(ms[0]); } // never leave the game stuck
   bm.busy=false;
   sfxFor(made); selected=null; clearJudge(); afterMove(); animateMoveObj(made,false);
   botTurn();
@@ -3738,14 +3744,15 @@ function botEnd(resigned){
   else if(game.in_stalemate())msg='Stalemate — a draw.';
   else if(game.in_threefold_repetition())msg='Draw by repetition.';
   else if(game.insufficient_material())msg='Draw — not enough material to mate.';
-  bm.result=res;
-  const can=game.history().length>=2;
+  bm.result=res; bm.sans=game.history().slice(); // the game as played (the board stays free to explore afterwards)
+  botKill();
+  const can=bm.sans.length>=2;
   botStatus(`<b>${msg}</b>${can?' <button class="btn" id="botReview" style="margin:8px 0 0">Review this game</button>':''}`);
   triggerAnalysis();
 }
 function botReview(){
   const bm=botMode; if(!bm)return;
-  const g=new Chess(); for(const m of game.history())g.move(m);
+  const g=new Chess(); for(const m of (bm.sans||game.history()))g.move(m);
   const you='You', bot='Bot ('+(bm.elo>=2800?'full strength':'about '+bm.elo)+')';
   const pgn=`[White "${bm.side==='w'?you:bot}"]\n[Black "${bm.side==='b'?you:bot}"]\n[Result "${bm.result||'*'}"]\n\n`+g.pgn()+' '+(bm.result||'*');
   const side=bm.side;
@@ -3902,7 +3909,7 @@ function renderHistory(){
     const title=(m.white||m.black)?`${esc(m.white||'?')} vs ${esc(m.black||'?')}`:'Your game';
     const d=new Date(h.ts);
     const when=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-    const sub=[when, m.result, m.opening?esc(m.opening):null, h.src==='lichess'?'Lichess':h.src==='chesscom'?'Chess.com':null].filter(Boolean).join(' · ');
+    const sub=[when, m.result, m.opening?esc(m.opening):null, h.src==='lichess'?'Lichess':h.src==='chesscom'?'Chess.com':h.src==='bot'?'Bot game':null].filter(Boolean).join(' · ');
     const a=h.acc||{};
     const accCell=(side,lbl)=>a[side]==null?'':`<span style="color:${accColorOf(a[side])}" title="${h.me===side?'You':''}">${lbl}${h.me===side?'•':''} ${a[side].toFixed(0)}</span>`;
     return `<div class="hist-item" data-i="${i}">
@@ -3968,7 +3975,7 @@ function stickerStore(){
   if(!st){ // first run: count what you've already done, and unlock it quietly (no toast storm)
     st={got:{},stats:{reviews:0,brilliants:0,mates:0},seen:[]};
     for(const h of loadHistory()){
-      if(!h.me||!h.data)continue;
+      if(!h.me||!h.data||h.src==='bot')continue;
       st.stats.reviews++; st.seen.push(hashStr(h.key));
       st.stats.brilliants+=h.data.filter(d=>d&&d.cat==='brilliant'&&d.moverWhite===(h.me==='w')).length;
     }
@@ -4002,7 +4009,7 @@ function showStickerToast(){
 }
 /* checks — called after a review of YOUR game, after a rated puzzle, and after starring a game */
 function stickersAfterReview(){
-  const me=currentMeSide; if(!me||!reviewData||!reviewAccuracy||!fullHistory)return; // only your own imported games count
+  const me=currentMeSide; if(!me||!reviewData||!reviewAccuracy||!fullHistory||currentSource==='bot')return; // only your own imported games count
   const st=stickerStore(), white=me==='w', mine=reviewData.filter(d=>d&&d.moverWhite===white);
   const brill=mine.filter(d=>d.cat==='brilliant').length, clowns=mine.filter(d=>d.cat==='blunder').length, acc=reviewAccuracy[me];
   const key=hashStr(gameKey());
@@ -4056,7 +4063,7 @@ function renderFavorites(favs){
     const title=(m.white||m.black)?`${esc(m.white||'?')}${elo(m.whiteElo)} vs ${esc(m.black||'?')}${elo(m.blackElo)}`:'Your game';
     const when=new Date(f.played||f.ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
     const sub=[when, m.result, m.timeClass, m.opening?esc(m.opening):null,
-      f.src==='lichess'?'Lichess':f.src==='chesscom'?'Chess.com':null].filter(Boolean).join(' · ');
+      f.src==='lichess'?'Lichess':f.src==='chesscom'?'Chess.com':f.src==='bot'?'Bot game':null].filter(Boolean).join(' · ');
     const h=hist.get(f.key), a=(h&&h.acc)||{};
     const accCell=(side,lbl)=>a[side]==null?'':`<span style="color:${accColorOf(a[side])}">${lbl}${f.me===side?'•':''} ${a[side].toFixed(0)}</span>`;
     return `<div class="hist-item" data-i="${i}">
@@ -4230,6 +4237,16 @@ function opSearch(q){
     .sort((a,b)=>a.n-b.n||(a.name<b.name?-1:1));
   return {fams,rows};
 }
+/* "Due for practice": lines you learned and have not played cleanly for a week (or since before dates were kept) */
+const OP_SEEN='opSeen_v1', OP_DUE_DAYS=7;
+function opSeen(){ try{ return JSON.parse(localStorage.getItem(OP_SEEN)||'{}')||{}; }catch(e){ return {}; } }
+function opDueHtml(){
+  const done=opLearned(), seen=opSeen(), t=dayNum();
+  const due=OP.rows.filter(r=>done[r.line]&&t-(seen[r.line]||0)>=OP_DUE_DAYS).sort((a,b)=>(seen[a.line]||0)-(seen[b.line]||0));
+  if(!due.length)return '';
+  return `<div class="op-due"><div class="hm-k">Due for practice</div>${due.slice(0,3).map(r=>{ const ago=seen[r.line]?t-seen[r.line]+' days ago':'a while ago';
+    return `<button class="dy-row" data-due="${esc(r.line)}" data-side="${done[r.line][0]}"><span><b>${esc(r.name)}</b><small>last clean run ${ago}</small></span><span class="hm-chev">›</span></button>`; }).join('')}${due.length>3?`<p class="small" style="margin:4px 0 2px">and ${due.length-3} more — they will show up here in turn.</p>`:''}</div>`;
+}
 function opRenderHome(){
   document.getElementById('opChips').innerHTML=OP_CHIPS.map(([id,l])=>`<button data-chip="${id}"${!opView.q&&opView.chip===id?' class="active"':''}>${l}</button>`).join('');
   const box=document.getElementById('opList'); let h='';
@@ -4241,7 +4258,7 @@ function opRenderHome(){
     h=res.fams.length||res.rows.length?famList(res.fams.slice(0,6))+(res.fams.length&&res.rows.length?'<div class="op-sep small">Lines</div>':'')+rowList(res.rows,80)
       :pawnzoNote('think','Never heard of it. Try a name, an ECO code like C50, or moves like "e4 e5 Nf3".');
   } else if(opView.chip==='popular'){
-    h=famList(OP_POPULAR.map(p=>OP.fams.get(p[0])).filter(Boolean));
+    h=opDueHtml()+famList(OP_POPULAR.map(p=>OP.fams.get(p[0])).filter(Boolean));
   } else if(opView.chip==='mine'){
     h=opMineHtml();
   } else if(opView.chip==='gambit'){
@@ -4250,7 +4267,7 @@ function opRenderHome(){
     h=`<p class="small">${rs.length} gambits — a pawn (or more) for the attack.</p>`+rowList(rs,500);
   } else if(opView.chip==='learned'){
     const done=opLearned(), rs=OP.rows.filter(r=>done[r.line]);
-    h=rs.length?rowList(rs,500):pawnzoNote('think','Nothing learned yet. Pick an opening, hit Practise, and get through a line without a slip.');
+    h=rs.length?opDueHtml()+rowList(rs,500):pawnzoNote('think','Nothing learned yet. Pick an opening, hit Practise, and get through a line without a slip.');
   } else {
     const fs=[...OP.fams.values()].filter(f=>opView.chip==='other'?!/^[ed]4$/.test(f.base[0]):f.base[0]===opView.chip).sort((a,b)=>b.rows.length-a.rows.length);
     h=famList(fs);
@@ -4457,7 +4474,8 @@ function opFinish(){
   const clean=!om.miss&&!om.hints;
   if(clean){ const st=opLearned(), cur=st[om.row.line]||'';
     if(!cur.includes(om.side)){ st[om.row.line]=(cur+om.side).split('').sort().reverse().join('');
-      try{ localStorage.setItem(OP_LEARNED,JSON.stringify(st)); }catch(e){} } }
+      try{ localStorage.setItem(OP_LEARNED,JSON.stringify(st)); }catch(e){} }
+    const seen=opSeen(); seen[om.row.line]=dayNum(); try{ localStorage.setItem(OP_SEEN,JSON.stringify(seen)); }catch(e){} } // a clean run resets the reminder
   dailyMark('op');
   sfx('promote'); if(window.NativeBridge)NativeBridge.haptic('success');
   opPaintProgress();
@@ -4559,6 +4577,7 @@ function opMineHtml(){
     const b=e.target.closest('button,.mv'); if(!b||!OP)return;
     if(b.dataset.chip){ opView.chip=b.dataset.chip; opView.q=''; document.getElementById('opSearch').value=''; opRenderHome(); }
     else if(b.dataset.mprac){ const f=OP.fams.get(b.dataset.mfam), row=f&&f.rows.find(r=>r.line===b.dataset.mprac); if(row)opStartPractice(b.dataset.mside,row); }
+    else if(b.dataset.due){ const row=OP.rows.find(r=>r.line===b.dataset.due); if(row)opStartPractice(b.dataset.side,row); }
     else if(b.dataset.mfetch)opMineFetch();
     else if(b.dataset.mimport)goImport();
     else if(b.dataset.fam)opOpenFamily(b.dataset.fam,b.dataset.famline||undefined);
@@ -4767,7 +4786,7 @@ function loadFromHash(){
 window.addEventListener('hashchange',()=>{ if(/[#&]g=/.test(location.hash))loadFromHash(); }); // a share link opened while the app is already running
 
 /* ---------- Backup / restore (everything the app keeps on this device) ---------- */
-const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','daily_v1','cc_user_cc','cc_user_li'];
+const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','daily_v1','opSeen_v1','cc_user_cc','cc_user_li'];
 let pendingBackup=null;
 function bkMsg(html){ document.getElementById('bkMsg').innerHTML=html; }
 function backupText(){
