@@ -53,7 +53,7 @@ the ad at launch, shows it right after a review finishes, at most once every 2 m
 
 ## 2. Premium subscription (RevenueCat)
 What Premium unlocks in the apps: Insights, the My games opening report, due-for-practice
-reminders, 300 saved reviews instead of 50, and no ads. Game review, puzzles, the opening book,
+reminders, 150 saved reviews instead of 50, and no ads. Game review, puzzles, the opening book,
 the bot and the daily plan stay free. The website locks nothing. **While the keys in `config.js`
 are empty nothing is locked and no paywall is shown** — the app only locks features once the store
 is reachable, so nobody loses something they cannot buy back.
@@ -76,8 +76,8 @@ As soon as keys are set, a **⭐ Go Premium** button appears in the app header, 
 (prices come from the stores, plus *Restore purchases* and the required legal text).
 
 The paywall appears once, a few seconds after the first review of the user's own game (no ad on
-that review), and when a locked feature is tapped. The stores send their own trial-ending
-reminders; the app does not schedule any.
+that review), and when a locked feature is tapped. The app itself sends no trial-ending reminder; check what each store sends on your behalf
+before promising one anywhere.
 
 ## 3. Google Play release
 1. Create an **upload key** once and keep it safe (never commit it — losing it blocks updates):

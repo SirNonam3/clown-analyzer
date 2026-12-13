@@ -984,13 +984,14 @@ header h1{margin-right:auto}
 <!-- PREMIUM PAYWALL (store apps only) -->
 <div id="paywall" class="modal" hidden>
   <div class="sheet pw-sheet">
-    <h2 id="pwTitle">Where do your games go wrong?</h2>
+    <div class="set-head"><h2 id="pwTitle">Where do your games go wrong?</h2>
+      <button class="hdr-btn" id="pwX" aria-label="Close"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div>
     <div id="pwTeaser"></div>
     <ul class="pw-list">
       <li><b>Insights</b> — accuracy by stage, slips per game, results by colour, time trouble</li>
       <li><b>My games</b> — the openings you really play, and how they score</li>
       <li><b>Due for practice</b> — reminders for the lines you learned</li>
-      <li>Keeps your last 300 reviews instead of 50</li>
+      <li>Keeps your last 150 reviews instead of 50</li>
       <li>No ads</li>
     </ul>
     <div id="pwPackages"></div>
@@ -3833,7 +3834,7 @@ document.getElementById('botStatus').addEventListener('click',e=>{
 });
 
 /* ---------- Review history (saved on this device) ---------- */
-const HIST_KEY='reviewHistory_v1', HIST_MAX=50, HIST_MAX_PREMIUM=300;
+const HIST_KEY='reviewHistory_v1', HIST_MAX=50, HIST_MAX_PREMIUM=150; // a long game is ~15 KB; 150 stays well inside the 5 MB the device gives the app
 function loadHistory(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(e){ return []; } }
 function storeHistory(list){
   // drop the oldest entries until it fits the storage quota
@@ -5037,7 +5038,7 @@ const ONB_Q=[
   ['goal','What do you want most?','Your daily plan puts it first.',[['blunders','Stop blundering'],['opening','Learn an opening'],['endgame','Win more endgames'],['fun','Just have fun']]],
   ['rating','Your rating, roughly?','',[['new','New to chess'],['800','800 – 1200'],['1200','1200 – 1600'],['1600','1600 and up']]],
   ['freq','How often do you play?','It sets the size of your daily plan.',[['daily','Every day'],['weekly','A few times a week'],['rare','Now and then']]]];
-let onbStep=0, onbAns={}, onbRedo=false;
+let onbStep=0, onbAns={}, onbRedo=false, onbBusy=false;
 let onbWanted=()=>{ // first launch of a store app with nothing on the device yet
   if(!IS_NATIVE)return false;
   try{ if(localStorage.getItem(ONB_KEY)||localStorage.getItem('cc_user_cc')||localStorage.getItem('cc_user_li'))return false; }catch(e){ return false; }
@@ -5096,7 +5097,8 @@ function onbFinish(how){
 }
 document.getElementById('onb').onclick=e=>{
   const o=e.target.closest('.onb-opt');
-  if(o){ onbAns[ONB_Q[onbStep][0]]=o.dataset.v; o.parentNode.querySelectorAll('.onb-opt').forEach(x=>x.classList.toggle('on',x===o)); setTimeout(onbNext,160); return; }
+  if(onbBusy)return; // a second tap on an answer must not skip the next question
+  if(o){ onbBusy=true; onbAns[ONB_Q[onbStep][0]]=o.dataset.v; o.parentNode.querySelectorAll('.onb-opt').forEach(x=>x.classList.toggle('on',x===o)); setTimeout(()=>{ onbBusy=false; onbNext(); },160); return; }
   const b=e.target.closest('[data-onb]'); if(!b)return;
   const k=b.dataset.onb;
   if(k==='back')onbBack(); else if(k==='skip')onbNext(); else onbFinish(k);
@@ -5135,7 +5137,7 @@ document.getElementById('settingsBtn').onclick=()=>{ document.getElementById('se
 document.getElementById('settingsClose').onclick=()=>{ document.getElementById('settings').hidden=true; };
 document.getElementById('settings').onclick=e=>{ if(e.target.id==='settings')e.currentTarget.hidden=true; };
 document.getElementById('premiumBtn').onclick=()=>{ if(window.NativeBridge)openPaywall(); };
-document.getElementById('pwClose').onclick=()=>{ document.getElementById('paywall').hidden=true; };
+document.getElementById('pwClose').onclick=document.getElementById('pwX').onclick=()=>{ document.getElementById('paywall').hidden=true; };
 document.getElementById('paywall').onclick=e=>{ if(e.target.id==='paywall')e.currentTarget.hidden=true; };
 document.getElementById('pwRestore').onclick=async()=>{
   const msg=document.getElementById('pwMsg'); msg.textContent='Restoring…';
