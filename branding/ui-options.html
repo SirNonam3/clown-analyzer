@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clown Analyzer — weaknesses and UI options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Righteous&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#090a16;--panel:#12142b;--panel2:#1a1d3d;--border:#2e3163;--text:#eef0ff;--muted:#9aa0c8;--accent:#ff3b7f;
+    --grad:linear-gradient(135deg,#ff3b7f,#8b5cf6);--l:#d9d4ee;--dk:#7a68b0}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1100px 520px at 72% -10%,#2a1145 0%,transparent 60%),linear-gradient(180deg,#090a16,#07080f);
+    color:var(--text);font-family:Inter,'Segoe UI',system-ui,sans-serif;min-height:100vh;padding-bottom:60px}
+  h1{font-size:21px;margin:18px 20px 2px} h2{font-size:17px;margin:34px 20px 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 20px 12px;max-width:940px;line-height:1.5}
+  .bar{position:sticky;top:0;z-index:10;background:#090a16ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+    padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+  .pick{background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0 20px}
+  .card{background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;transition:border-color .15s}
+  .card:hover{border-color:#4a4e8f}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 3px #ff3b7f33}
+  .num{display:inline-block;min-width:22px;height:22px;border-radius:7px;background:var(--grad);color:#fff;text-align:center;font-size:12px;line-height:22px;margin-right:6px;font-weight:800}
+  .t{font-weight:800;font-size:15px;margin-bottom:2px} .d{color:var(--muted);font-size:12px;margin-bottom:10px;line-height:1.45}
+  .rec{font-size:10px;font-weight:800;color:#0b0c1d;background:#7ee0a1;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+  /* findings table */
+  table{border-collapse:collapse;margin:0 20px;width:calc(100% - 40px);max-width:1100px;font-size:13px}
+  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:6px 10px;border-bottom:1px solid var(--border)}
+  td{padding:9px 10px;border-bottom:1px solid #1f2247;vertical-align:top;line-height:1.45}
+  td b{display:block}
+  td .ev{color:var(--muted);font-size:12px}
+  .sev{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .sev.h{background:#ff3b7f33;color:#ff8fb4} .sev.m{background:#f5c84e2b;color:#f5c84e} .sev.l{background:#8b5cf633;color:#c3adff}
+  /* phone mockups */
+  .ph{width:150px;height:300px;margin:0 auto 4px;border-radius:18px;border:3px solid #2e3163;background:#0b0c1d;overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:7px}
+  .ph .hd{height:16px;background:#0f1022;border-bottom:1px solid #23264d;display:flex;align-items:center;padding:0 6px;font-family:Righteous;font-size:7.5px;color:#ff7fb0;flex:0 0 auto}
+  .ph .bd{flex:0 0 auto;margin:5px auto;width:124px;height:124px;border-radius:4px;background:conic-gradient(var(--l) 25%,var(--dk) 0 50%,var(--l) 0 75%,var(--dk) 0) 0 0/31px 31px}
+  .ph .bd.sm{width:92px;height:92px;background-size:23px 23px;margin:4px auto}
+  .ph .bx{margin:0 6px 4px;border-radius:5px;background:#1a1d3d;border:1px solid #2e3163;padding:4px 5px;color:#c9cdf0;flex:0 0 auto}
+  .ph .bx.dim{opacity:.45}
+  .ph .bx.hot{border-color:#ff3b7f;box-shadow:0 0 0 1.5px #ff3b7f44}
+  .ph .ln{height:4px;border-radius:2px;background:#3a3e75;margin:3px 0}
+  .ph .ln.s{width:60%}
+  .ph .tb{margin-top:auto;height:24px;background:#0f1022;border-top:1px solid #23264d;display:flex;align-items:center;justify-content:space-around;flex:0 0 auto}
+  .ph .tb i{width:15px;height:15px;border-radius:5px;background:#2a2d5a;display:block}
+  .ph .tb i.on{background:var(--grad)}
+  .ph .scroll{flex:1;overflow:hidden;position:relative}
+  .ph .scroll::after{content:"";position:absolute;right:2px;top:8px;width:2px;height:34px;border-radius:2px;background:#ffffff55}
+  .ph .cta{margin:4px 6px;border-radius:6px;background:var(--grad);color:#fff;font-weight:800;text-align:center;padding:5px;flex:0 0 auto;font-size:7.5px}
+  .ph .rw{display:flex;gap:4px;margin:0 6px 4px;flex:0 0 auto}
+  .ph .rw .bx{margin:0;flex:1}
+  .ph .ring{width:26px;height:26px;border-radius:50%;border:3px solid #5fb35f;margin:0 auto 2px}
+  .ph .sheet{position:absolute;left:0;right:0;bottom:24px;height:120px;background:#12142b;border-top:1px solid #3a3e75;border-radius:10px 10px 0 0;padding-top:9px}
+  .ph .sheet::before{content:"";position:absolute;top:3px;left:50%;margin-left:-11px;width:22px;height:3px;border-radius:2px;background:#5a5e95}
+  .cap{font-size:10.5px;color:var(--muted);text-align:center;margin-bottom:8px}
+  /* desktop mock */
+  .dk{width:100%;aspect-ratio:16/9;border-radius:8px;border:2px solid #2e3163;background:#0b0c1d;display:flex;gap:6px;padding:6px;margin-bottom:8px}
+  .dk .b{flex:0 0 46%;border-radius:4px;background:conic-gradient(var(--l) 25%,var(--dk) 0 50%,var(--l) 0 75%,var(--dk) 0) 0 0/25% 25%;aspect-ratio:1;align-self:center}
+  .dk .p{flex:1;border-radius:6px;background:#12142b;border:1px solid #2e3163;padding:5px;display:flex;flex-direction:column;gap:4px}
+  .dk .p div{border-radius:3px;background:#1f2350;height:9px}
+  .dk .p .g{background:var(--grad);width:40%}
+  /* nav buttons */
+  .navs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+  .navs span{width:38px;height:30px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .navs svg{width:16px;height:16px;stroke:#eef0ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .promo{display:flex;gap:5px;justify-content:center;margin-bottom:8px}
+  .promo span{width:34px;height:34px;border-radius:8px;background:#d9d4ee;display:flex;align-items:center;justify-content:center;font-size:22px;color:#111}
+  .old{font-family:Consolas,monospace;font-size:11px;background:#fff;color:#111;border-radius:6px;padding:8px;margin-bottom:8px;border:1px solid #999}
+  .feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:0 20px}
+  .feat .card{cursor:pointer}
+  .feat .who{font-size:11px;color:#c3adff;margin-top:-4px;margin-bottom:6px}
+  .order{display:inline-block;min-width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:20px;margin-left:6px;visibility:hidden}
+  .card.sel .order{visibility:visible}
+  ul.src{margin:6px 20px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  ul.src a{color:#c3adff}
+</style>
+</head>
+<body>
+<div class="bar"><b>Your picks:</b><span id="picks"></span><span style="color:var(--muted)">— click cards to choose, then tell me the list shown here</span></div>
+
+<h1>Clown Analyzer — where it is weak, and how the UI could get better</h1>
+<p class="sub">I went through the app on a phone-sized and a laptop-sized screen with a real game loaded, and compared it with Chess.com, Lichess and Chessigma (a free review site that is the closest rival).
+The new <b>Openings</b> tab is already built and live. Nothing below has been changed yet — pick what you want.</p>
+
+<h2>1 · What is weak today</h2>
+<p class="sub">Ordered by how much it hurts. “Measured” numbers are from the app itself on a 375 × 812 phone screen.</p>
+<table>
+  <tr><th style="width:70px">Impact</th><th>Weakness</th><th>Who does it better</th></tr>
+  <tr><td><span class="sev h">High</span></td><td><b>On a phone you cannot see the board and the review together</b><span class="ev">Measured: after a review the page is 1,966 px tall and the board scrolls away. Tap a key moment and you have to scroll back up to see the move. The accuracy score starts at 742 px — below the first screen.</span></td><td>Chess.com and Chessigma keep the board pinned and scroll the report under it.</td></tr>
+  <tr><td><span class="sev h">High</span></td><td><b>The review says what happened, not why</b><span class="ev">Every move gets a label, and Pawnzo gives one verdict for the game, but there is no sentence per move (“this hangs the knight on f6”).</span></td><td>Chessigma advertises free coach comments on every move. Chess.com has its coach.</td></tr>
+  <tr><td><span class="sev h">High</span></td><td><b>A first-time visitor lands on an empty analysis board</b><span class="ev">The app opens on Play. The main product — reviewing your game — is two taps away, and the Review tab’s empty state is just text telling you to go to Import.</span></td><td>Chessigma opens on one box: “Chess.com username → Get free report”.</td></tr>
+  <tr><td><span class="sev m">Medium</span></td><td><b>Engine box, depth, auto-analyse and arrows sit on top of every tab</b><span class="ev">Measured: about 190 px of controls before any tab content, also on Import, History and Openings where they do nothing useful.</span></td><td>Lichess hides engine settings behind a menu; Chess.com shows them only in analysis.</td></tr>
+  <tr><td><span class="sev m">Medium</span></td><td><b>Small touch targets and small text</b><span class="ev">Measured on the review screen: 39 buttons or moves under 36 px tall, 24 pieces of text under 11 px. Apple and Google recommend 44–48 px.</span></td><td>All three rivals use larger controls in their apps.</td></tr>
+  <tr><td><span class="sev m">Medium</span></td><td><b>Promotion uses the browser’s typing prompt</b><span class="ev">Promoting a pawn opens a system box asking you to type q, r, b or n. It looks broken, especially inside the Android and iOS apps.</span></td><td>Everyone shows four piece buttons on the square.</td></tr>
+  <tr><td><span class="sev m">Medium</span></td><td><b>Nothing learns from all your games together</b><span class="ev">History shows an accuracy trend only. There is no “you lose most with the Caro-Kann”, “you blunder most in the endgame”, or time-trouble view.</span></td><td>Chess.com Insights; Chessigma’s “Chess DNA” report and daily plan.</td></tr>
+  <tr><td><span class="sev m">Medium</span></td><td><b>“Play” has no opponent</b><span class="ev">It is an analysis board. People who tap Play expect to play someone.</span></td><td>Chess.com, Lichess and Chessigma all offer bots.</td></tr>
+  <tr><td><span class="sev m">Medium</span></td><td><b>Openings have no statistics or explanations per line</b><span class="ev">The new tab has names, moves, an explorer and practice. It has no win rates, no popularity, and a short description for only 27 families.</span></td><td>Lichess has a text explanation and master-game stats for each opening; Chess.com shows win/draw/loss per move.</td></tr>
+  <tr><td><span class="sev l">Low</span></td><td><b>Everything lives in this browser only</b><span class="ev">History, favourites, stickers and puzzle rating are lost if the browser data is cleared. No backup, no move to another device, and a reviewed game cannot be shared as a link.</span></td><td>All rivals have accounts.</td></tr>
+  <tr><td><span class="sev l">Low</span></td><td><b>Rough edges</b><span class="ev">Step buttons use text symbols (⏮ ◀ ▶ ⏭) while the tabs use drawn icons. A long credits paragraph sits under the board on phones. Errors use browser alert boxes. Right-click arrows do not work by touch. Puzzles from your own game are one move long.</span></td><td>—</td></tr>
+  <tr><td><span class="sev l">Low</span></td><td><b>English only, and no searchable landing text</b><span class="ev">No Turkish or other languages. The page has almost no text for Google to find; Chessigma’s home page has a long explanation and FAQ.</span></td><td>Chessigma, Chess.com.</td></tr>
+</table>
+
+<h2>2 · Phone: board and review together</h2>
+<p class="sub">The biggest fix. How should a phone show the review?</p>
+<div class="grid" data-group="Phone review">
+  <div class="card" data-pick="A · Pinned board">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd sm"></div><div class="scroll">
+      <div class="rw"><div class="bx"><div class="ring"></div></div><div class="bx"><div class="ring" style="border-color:#e08a3c"></div></div></div>
+      <div class="bx hot">12.Nxe5 <b style="color:#ff8fb4">Blunder</b><div class="ln"></div></div><div class="bx"><div class="ln"></div><div class="ln s"></div></div><div class="bx"><div class="ln"></div></div></div>
+      <div class="tb"><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+    <div class="cap">board stays, report scrolls under it</div>
+    <div class="t"><span class="num">A</span>Pinned board <span class="rec">recommended</span></div>
+    <div class="d">A slightly smaller board stays at the top while the review scrolls below. Tap a moment and you see it at once. What Chess.com does.</div>
+  </div>
+  <div class="card" data-pick="B · Pull-up sheet">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd"></div>
+      <div class="sheet"><div class="rw"><div class="bx"><div class="ring"></div></div><div class="bx"><div class="ring" style="border-color:#e08a3c"></div></div></div><div class="bx hot">12.Nxe5 <b style="color:#ff8fb4">Blunder</b></div><div class="bx"><div class="ln"></div></div></div>
+      <div class="tb"><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+    <div class="cap">full board, report in a sheet you drag up</div>
+    <div class="t"><span class="num">B</span>Pull-up sheet</div>
+    <div class="d">Full-size board; the report is a card you drag up or down, like a maps app. Looks modern, more work, and the sheet can cover the board.</div>
+  </div>
+  <div class="card" data-pick="C · Move strip">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd"></div>
+      <div class="bx hot" style="display:flex;gap:4px;align-items:center"><b>◀</b><span style="flex:1;text-align:center">12.Nxe5 <b style="color:#ff8fb4">Blunder</b> · best was Qd2</span><b>▶</b></div>
+      <div class="scroll"><div class="bx"><div class="ln"></div><div class="ln s"></div></div><div class="bx"><div class="ln"></div></div></div>
+      <div class="tb"><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+    <div class="cap">one move at a time under the board</div>
+    <div class="t"><span class="num">C</span>Move-by-move strip</div>
+    <div class="d">Full board with a single strip under it: the current move, its label and the better move. Swipe or tap ▶ to walk the game. The summary sits further down.</div>
+  </div>
+</div>
+
+<h2>3 · Engine controls</h2>
+<p class="sub">The engine box, depth, auto-analyse and arrow count are on every tab today.</p>
+<div class="grid" data-group="Engine controls">
+  <div class="card" data-pick="A · One line + settings">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd"></div>
+      <div class="bx hot" style="display:flex;justify-content:space-between"><span><b>+0.4</b> · best e4 · d18</span><span>⚙</span></div>
+      <div class="scroll"><div class="bx"><div class="ln"></div><div class="ln s"></div></div><div class="bx"><div class="ln"></div></div><div class="bx"><div class="ln"></div></div></div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="cap">one line; depth and arrows move into ⚙</div>
+    <div class="t"><span class="num">A</span>One line, rest in Settings <span class="rec">recommended</span></div>
+    <div class="d">Engine shrinks to a single line (eval, best move, depth). Depth, auto-analyse and arrow count move into Settings. Shown on Play and Review only.</div>
+  </div>
+  <div class="card" data-pick="B · Fold-away">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd"></div>
+      <div class="bx" style="display:flex;justify-content:space-between"><span>Engine <b>e4</b></span><span>▾</span></div>
+      <div class="scroll"><div class="bx"><div class="ln"></div><div class="ln s"></div></div><div class="bx"><div class="ln"></div></div><div class="bx"><div class="ln"></div></div></div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="cap">tap ▾ to open the same controls</div>
+    <div class="t"><span class="num">B</span>Fold-away box</div>
+    <div class="d">Same box as now, closed by default; tap to open it with all its controls in place. Smallest change.</div>
+  </div>
+  <div class="card" data-pick="C · Keep as is">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd"></div>
+      <div class="bx"><div class="ln"></div><div class="ln s"></div></div><div class="bx" style="padding:2px 5px">Depth ▾ ☑ Auto  Arrows ▾</div><div class="bx" style="padding:2px 5px;text-align:center">⏮ ◀ ▶ ⏭ ⟳</div>
+      <div class="scroll"><div class="bx"><div class="ln"></div></div></div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="cap">today</div>
+    <div class="t"><span class="num">C</span>Keep as it is</div>
+    <div class="d">Everything always visible. Good for people who change depth often, costly on a phone.</div>
+  </div>
+</div>
+
+<h2>4 · First screen</h2>
+<p class="sub">What should someone see when they open the app?</p>
+<div class="grid" data-group="First screen">
+  <div class="card" data-pick="A · Review hero">
+    <div class="ph"><div class="hd">Clown Analyzer</div>
+      <div class="bx" style="margin-top:8px;text-align:center;border:none;background:none"><b style="font-size:10px;color:#fff">How many Clown moves<br>did you play?</b></div>
+      <div class="bx">Chess.com or Lichess username</div><div class="cta">Get my free review</div>
+      <div class="bx dim" style="text-align:center">or paste a PGN · try a famous game</div>
+      <div class="rw"><div class="bx">🧩 Daily puzzle</div><div class="bx">📖 Openings</div></div>
+      <div class="scroll"></div><div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="cap">one box, one button</div>
+    <div class="t"><span class="num">A</span>“Review my game” first <span class="rec">recommended</span></div>
+    <div class="d">A username box and one big button. Returning users go straight to their game list. Puzzles and openings one tap below.</div>
+  </div>
+  <div class="card" data-pick="B · Dashboard">
+    <div class="ph"><div class="hd">Clown Analyzer</div>
+      <div class="bx hot" style="margin-top:6px"><b>Continue</b> · vs. rival_42 · 81%<div class="ln s"></div></div>
+      <div class="rw"><div class="bx">🧩 Puzzle<br><b>1540</b></div><div class="bx">🔥 Streak<br><b>4</b></div></div>
+      <div class="bx">📖 Opening of the day<div class="ln"></div></div><div class="bx">🎟 Stickers 3/16<div class="ln s"></div></div>
+      <div class="cta">Review a new game</div>
+      <div class="scroll"></div><div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="cap">cards: continue, puzzle, opening, stickers</div>
+    <div class="t"><span class="num">B</span>Home dashboard</div>
+    <div class="d">A home page of cards: last game, puzzle rating and streak, opening of the day, stickers. Gives reasons to come back daily. More to build.</div>
+  </div>
+  <div class="card" data-pick="C · Keep board first">
+    <div class="ph"><div class="hd">Clown Analyzer</div><div class="bd"></div>
+      <div class="bx"><div class="ln"></div><div class="ln s"></div></div><div class="bx" style="text-align:center">⏮ ◀ ▶ ⏭ ⟳</div>
+      <div class="scroll"><div class="bx dim">Drag a piece…</div></div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="cap">today</div>
+    <div class="t"><span class="num">C</span>Keep the board first</div>
+    <div class="d">Opens on the analysis board as now. I would still add real buttons to the empty Review screen.</div>
+  </div>
+</div>
+
+<h2>5 · Tabs</h2>
+<p class="sub">With Openings there are six tabs. They fit (I measured 375 px phones and the desktop panel), but six is a lot.</p>
+<div class="grid" data-group="Tabs">
+  <div class="card" data-pick="A · Five tabs">
+    <div class="ph" style="height:90px"><div class="scroll" style="display:flex;align-items:center;justify-content:center;color:var(--muted)">Home · Games · Puzzles · Openings · Board</div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="t"><span class="num">A</span>Five: Home · Games · Puzzles · Openings · Board <span class="rec">recommended</span></div>
+    <div class="d">Import, Review and History become one <b>Games</b> tab (your list → tap → review). “Play” is renamed <b>Board</b>, which is what it is. Fits with a Home screen from section 4.</div>
+  </div>
+  <div class="card" data-pick="B · Four tabs">
+    <div class="ph" style="height:90px"><div class="scroll" style="display:flex;align-items:center;justify-content:center;color:var(--muted)">Games · Learn · Board · Me</div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="t"><span class="num">B</span>Four: Games · Learn · Board · Me</div>
+    <div class="d">Puzzles and Openings share a <b>Learn</b> tab. History, favourites, stickers and settings go under <b>Me</b>. Cleanest bar, one more tap to reach puzzles.</div>
+  </div>
+  <div class="card" data-pick="C · Keep six">
+    <div class="ph" style="height:90px"><div class="scroll" style="display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center">Play · Import · Review · Puzzles · Openings · History</div>
+      <div class="tb"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="t"><span class="num">C</span>Keep six</div>
+    <div class="d">No change. Everything stays one tap away; the labels get small on narrow phones.</div>
+  </div>
+</div>
+
+<h2>6 · Desktop panel</h2>
+<p class="sub">On a laptop the board fills the left and one tall panel holds everything on the right.</p>
+<div class="grid" data-group="Desktop">
+  <div class="card" data-pick="A · Summary + moves split">
+    <div class="dk"><div class="b"></div><div class="p"><div class="g"></div><div style="height:26px"></div><div style="flex:1;height:auto"></div></div></div>
+    <div class="t"><span class="num">A</span>Fixed summary, scrolling moves <span class="rec">recommended</span></div>
+    <div class="d">Accuracy and the eval graph stay fixed at the top of the panel; only the move list scrolls inside it. The page itself never scrolls during a review.</div>
+  </div>
+  <div class="card" data-pick="B · Two panels">
+    <div class="dk"><div class="p" style="flex:0 0 20%"><div></div><div></div><div></div></div><div class="b" style="flex:0 0 40%"></div><div class="p"><div class="g"></div><div></div><div></div></div></div>
+    <div class="t"><span class="num">B</span>Moves left, report right</div>
+    <div class="d">On wide screens, a slim move list to the left of the board and the report to the right, like Lichess analysis. Uses big monitors well; needs 1400 px or more.</div>
+  </div>
+  <div class="card" data-pick="C · Keep one panel">
+    <div class="dk"><div class="b"></div><div class="p"><div class="g"></div><div></div><div></div><div></div><div></div></div></div>
+    <div class="t"><span class="num">C</span>Keep one scrolling panel</div>
+    <div class="d">As now: one panel, the page scrolls, the board stays in view.</div>
+  </div>
+</div>
+
+<h2>7 · Quick fixes</h2>
+<p class="sub">Small things. Click the ones you want — I suggest all of them.</p>
+<div class="grid" data-group="Quick fixes" data-multi="1">
+  <div class="card" data-pick="Promotion picker">
+    <div class="old">Promote to (q,r,b,n)? [ q ]</div><div class="promo"><span>♛</span><span>♜</span><span>♝</span><span>♞</span></div>
+    <div class="t">Promotion buttons</div><div class="d">Four piece buttons on the board instead of the typing box.</div>
+  </div>
+  <div class="card" data-pick="Icon step buttons">
+    <div class="navs"><span>⏮</span><span>◀</span><span>▶</span><span>⏭</span></div>
+    <div class="navs"><span><svg viewBox="0 0 24 24"><path d="M19 6l-8 6l8 6z"/><path d="M6 5v14"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M5 6l8 6l-8 6z"/><path d="M18 5v14"/></svg></span></div>
+    <div class="t">Drawn step buttons</div><div class="d">Same icon style as the tabs, and taller (44 px) for thumbs.</div>
+  </div>
+  <div class="card" data-pick="Bigger touch targets">
+    <div class="navs"><span style="height:24px;width:60px;font-size:10px">32 px</span><span style="height:36px;width:60px;font-size:11px;border-color:#7ee0a1">44 px</span></div>
+    <div class="t">Bigger buttons and text on phones</div><div class="d">Nothing tappable under 44 px, no text under 11 px.</div>
+  </div>
+  <div class="card" data-pick="Credits into Settings">
+    <div class="t" style="margin-top:6px">Credits move to Settings → About</div><div class="d">The long credits paragraph leaves the main screen. Licences still one tap away (they must stay reachable).</div>
+  </div>
+  <div class="card" data-pick="Review empty state">
+    <div class="t" style="margin-top:6px">A useful empty Review screen</div><div class="d">Buttons instead of a sentence: “Import my games”, “Paste a PGN”, “Try a famous game”.</div>
+  </div>
+  <div class="card" data-pick="Touch arrows">
+    <div class="t" style="margin-top:6px">Draw arrows by touch</div><div class="d">A pencil button: while it is on, dragging on the board draws arrows and tapping marks squares.</div>
+  </div>
+  <div class="card" data-pick="Share link">
+    <div class="t" style="margin-top:6px">Share a game as a link</div><div class="d">The game travels inside the link itself, so it needs no server and no account.</div>
+  </div>
+  <div class="card" data-pick="Backup file">
+    <div class="t" style="margin-top:6px">Backup and restore</div><div class="d">Save history, favourites, stickers and ratings to a file; load it on another device.</div>
+  </div>
+</div>
+
+<h2>8 · Bigger features — click in the order you want them</h2>
+<p class="sub">These close the gaps with the rivals. Each is a project of its own. Click them in priority order; the number shows the order.</p>
+<div class="feat" data-group="Features" data-order="1">
+  <div class="card" data-pick="Why-explanations"><div class="t">“Why” for every move<span class="order"></span></div><div class="who">Chessigma, Chess.com have it</div>
+    <div class="d">A plain sentence under each mistake: what it hangs, what the better move does. Built from the engine lines, no paid AI needed for a first version.</div></div>
+  <div class="card" data-pick="My openings report"><div class="t">My openings report<span class="order"></span></div><div class="who">Chess.com Insights has it</div>
+    <div class="d">From your imported games: which openings you play, your score with each, and where you leave the book. One tap sends the weak line to opening practice.</div></div>
+  <div class="card" data-pick="Insights"><div class="t">Insights across games<span class="order"></span></div><div class="who">Chess.com Insights, Chessigma “Chess DNA”</div>
+    <div class="d">Accuracy by game phase, most common mistake type, results as White and Black, and time trouble where the game has clock data.</div></div>
+  <div class="card" data-pick="Play a bot"><div class="t">Play against a bot<span class="order"></span></div><div class="who">All three have it</div>
+    <div class="d">Stockfish at chosen strength (400–2800), then review the game with one tap. Makes “Play” mean play.</div></div>
+  <div class="card" data-pick="Opening stats"><div class="t">Opening statistics and repetition<span class="order"></span></div><div class="who">Lichess, Chess.com, Chessable</div>
+    <div class="d">Win rates and popularity for book moves (from the Lichess database, needs a download I would ask you about first), plus “due for practice” reminders.</div></div>
+  <div class="card" data-pick="Turkish"><div class="t">Turkish (and other languages)<span class="order"></span></div><div class="who">Chess.com, Lichess</div>
+    <div class="d">All app text in Turkish with a language switch, Pawnzo’s lines included.</div></div>
+  <div class="card" data-pick="Daily habit"><div class="t">Daily goal and streak<span class="order"></span></div><div class="who">Chessigma’s daily plan</div>
+    <div class="d">A small daily plan: one review, five puzzles, one opening line. A streak and a sticker for keeping it.</div></div>
+</div>
+
+<h2>Where the comparison comes from</h2>
+<ul class="src">
+  <li><a href="https://www.chessigma.com/">Chessigma home page</a> — free unlimited review, coach comments, opening courses, daily plan, bot sparring</li>
+  <li><a href="https://lichess.org/opening/Italian_Game">Lichess opening pages</a> — written explanation per opening, explorer</li>
+  <li><a href="https://www.chess.com/openings/Italian-Game">Chess.com opening pages</a> — lesson, popularity, win/draw/loss per move, top players</li>
+  <li><a href="https://support.chess.com/en/articles/8584089-what-is-game-review">Chess.com: what is Game Review</a> — free tier limits</li>
+</ul>
+
+<script>
+const picks={}, order=[];
+function paint(){
+  const out=[];
+  for(const g of document.querySelectorAll('[data-group]')){
+    const name=g.dataset.group, v=picks[name];
+    if(g.dataset.order){ if(order.length)out.push(`<span class="pick"><b>${name}:</b> ${order.map((x,i)=>(i+1)+'. '+x).join(', ')}</span>`); }
+    else if(g.dataset.multi){ if(v&&v.size)out.push(`<span class="pick"><b>${name}:</b> ${[...v].join(', ')}</span>`); }
+    else if(v)out.push(`<span class="pick"><b>${name}:</b> ${v}</span>`);
+  }
+  document.getElementById('picks').innerHTML=out.join(' ')||'<span style="color:var(--muted)">nothing yet</span>';
+}
+document.querySelectorAll('[data-group]').forEach(g=>{
+  const name=g.dataset.group;
+  g.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+    const p=c.dataset.pick;
+    if(g.dataset.order){
+      const i=order.indexOf(p); if(i>=0)order.splice(i,1); else order.push(p);
+      g.querySelectorAll('.card').forEach(x=>{ const k=order.indexOf(x.dataset.pick); x.classList.toggle('sel',k>=0); x.querySelector('.order').textContent=k>=0?k+1:''; });
+    } else if(g.dataset.multi){
+      const s=picks[name]||(picks[name]=new Set()); s.has(p)?s.delete(p):s.add(p); c.classList.toggle('sel',s.has(p));
+    } else { picks[name]=p; g.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c)); }
+    paint();
+  });
+});
+paint();
+</script>
+</body>
+</html>
