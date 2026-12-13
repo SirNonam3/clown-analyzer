@@ -45,15 +45,36 @@ async function initPurchases() {
 const PERIOD = { WEEKLY: ['Weekly', ' / week'], MONTHLY: ['Monthly', ' / month'],
   TWO_MONTH: ['2 months', ' / 2 months'], THREE_MONTH: ['3 months', ' / 3 months'],
   SIX_MONTH: ['6 months', ' / 6 months'], ANNUAL: ['Yearly', ' / year'], LIFETIME: ['Lifetime', ' once'] };
+const TRIAL_UNIT = { DAY: ['day', 1], WEEK: ['day', 7], MONTH: ['month', 1], YEAR: ['year', 1] };
+function freeTrialText(product, iosEligible) {
+  // Android: the free phase of the option the store would sell (Google only returns offers this user can still get).
+  // iOS: an introductory price of zero, and only when Apple says this user is still eligible for it.
+  let n = 0, unit = '';
+  const fp = product.defaultOption && product.defaultOption.freePhase;
+  const ip = product.introPrice;
+  if (fp && fp.billingPeriod) { n = fp.billingPeriod.value; unit = fp.billingPeriod.unit; }
+  else if (platform === 'ios' && iosEligible && ip && ip.price === 0) { n = ip.periodNumberOfUnits * (ip.cycles || 1); unit = ip.periodUnit; }
+  const u = TRIAL_UNIT[String(unit).toUpperCase()];
+  if (!n || !u) return '';
+  n *= u[1];
+  return n + ' ' + u[0] + (n > 1 ? 's' : '') + ' free';
+}
 async function getPackages() {
   if (!purchasesReady) return [];
   try {
     const offerings = await Purchases.getOfferings();
     const cur = offerings && offerings.current;
     packageCache = cur ? cur.availablePackages : [];
+    let elig = {};
+    if (platform === 'ios' && packageCache.length) {
+      try { elig = await Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: packageCache.map(p => p.product.identifier) }); }
+      catch (e) { console.warn('trial eligibility', e); }
+    }
     return packageCache.map(p => {
       const [label, suffix] = PERIOD[p.packageType] || [p.product.title, ''];
-      return { id: p.identifier, label, price: p.product.priceString + suffix };
+      const el = elig[p.product.identifier];
+      return { id: p.identifier, label, price: p.product.priceString + suffix, type: p.packageType, amount: p.product.price,
+        trial: freeTrialText(p.product, !!(el && el.status === 2)) }; // 2 = INTRO_ELIGIBILITY_STATUS_ELIGIBLE
     });
   } catch (e) { console.warn('offerings', e); return []; }
 }

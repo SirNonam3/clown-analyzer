@@ -20,7 +20,8 @@ window.APP_CONFIG = {
     testing: true              // set false with real ad units
   },
 
-  // Store apps: Premium subscription (ad-free) via RevenueCat. Empty keys = Premium hidden.
+  // Store apps: Premium subscription via RevenueCat (Insights, My games report, practice reminders,
+  // longer history, no ads). Empty keys = Premium hidden and nothing is locked.
   revenuecat: {
     androidKey: '',            // RevenueCat "goog_..." public key
     iosKey: '',                // RevenueCat "appl_..." public key

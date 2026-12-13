@@ -17,7 +17,9 @@ Free chess game analysis — on the web, Android and iOS. How many Clown moves d
 - **My games** (Openings tab) — the openings you really play, counted from your fetched games: score with each, how long you stay in the book, one tap to practise a weak one
 - **Insights** (History) — accuracy by stage of the game, slips per game, results by colour, and time trouble when the games carry clock data
 - **Play against a bot** (Board tab) — Stockfish from beginner level to full strength, no engine help during the game, then one tap to review it
-- **Daily plan** on the Home screen — one review, five puzzles, one opening line; a day streak and a sticker for a full week
+- **Daily plan** on the Home screen — one review, a few puzzles, one opening line; a day streak and a sticker for a full week
+- **Welcome questions** in the apps (goal, rating, how often you play) that set the puzzle level, the bot level and the daily plan; Settings can change them
+- **Premium** in the store apps only (Insights, My games report, practice reminders, longer history, no ads) — the website stays fully free
 - **Opening statistics** — how often each book move is played and how those games end, from 2.3 million rated Lichess games (June 2015, database.lichess.org, CC0); rebuild with `node scripts/build-opstats.js`
 - **Home screen** with your last review, puzzle rating, opening of the day and stickers; five tabs (Home · Games · Puzzles · Openings · Board)
 - **Share a game as a link** (the moves travel in the link itself — no server), **backup / restore** of everything stored on the device, touch drawing of arrows

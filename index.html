@@ -733,6 +733,25 @@ header h1{margin-right:auto}
 .pw-list{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.7}
 .pw-pkg{width:100%;margin:6px 0 0;font-size:15px}
 .pw-legal{font-size:10.5px;line-height:1.5;margin-top:12px}
+.pw-sheet{max-height:94vh;max-height:94dvh;overflow-y:auto}
+.pw-pkg b{display:block} .pw-pkg small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px}
+.pw-cancel{text-align:center;font-size:13px;color:var(--text);margin:10px 0 0}
+.pw-tease{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.pw-tease .hm-k{margin-bottom:4px} .pw-blur{filter:blur(4px);opacity:.7} .pw-bar{height:10px;border-radius:5px;background:var(--muted);margin:9px 0}
+.lock-c{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;text-align:left;background:var(--panel2);border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;margin:10px 0 0;color:var(--text);font-family:inherit;font-size:14px;cursor:pointer}
+.lock-c .lk{font-size:18px} .lock-c .lk-t{flex:1;min-width:0} .lock-c small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.dy-goal{font-size:12px;color:var(--muted);margin:2px 0 4px}
+.onb{align-items:stretch} .onb .onb-sheet{max-width:none;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:24px 22px;overflow-y:auto}
+.onb-sheet>*{width:100%;max-width:400px;margin-left:auto;margin-right:auto}
+.onb-sheet h2{margin:0 0 6px;font-size:22px} .onb-sheet p{margin:0 0 10px}
+.onb-dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px} .onb-dots i{width:26px;height:4px;border-radius:2px;background:var(--border)} .onb-dots i.on{background:var(--accent)}
+.onb-opt{display:block;width:100%;min-height:52px;margin:8px 0 0;text-align:left;padding:12px 14px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:16px;cursor:pointer}
+.onb-opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.onb-in{width:100%;box-sizing:border-box;padding:13px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-family:inherit;font-size:16px;margin:4px 0 10px}
+.onb-foot,.onb-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;margin-top:14px}
+.onb-foot button,.onb-links button{background:none;border:none;color:var(--muted);font-family:inherit;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer}
+.onb-links{justify-content:flex-start} .onb-links button{color:var(--accent)}
+@media(min-width:641px){.onb{align-items:center} .onb .onb-sheet{max-width:460px;border:1px solid var(--border);border-radius:18px;padding:28px}}
 .pw-legal a{color:var(--muted)}
 /* scrollbars */
 *::-webkit-scrollbar{width:10px;height:10px}
@@ -945,6 +964,8 @@ header h1{margin-right:auto}
     <div class="row"><button class="btn sec" id="bkSave" style="margin:0">Save a backup</button><button class="btn sec" id="bkLoad" style="margin:0">Restore a backup</button><button class="btn sec" id="bkPaste" style="margin:0">Paste a backup</button>
       <input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <div id="bkMsg" class="small"></div>
+    <div class="set-title">YOUR PLAN <span class="set-note">— goal, level and how often you play</span></div>
+    <div class="row"><button class="btn sec" id="onbRedo" style="margin:0">Change my goal and level</button></div>
     <div class="set-title">ABOUT</div>
     <div class="credits">
   Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js</a> (GPL)
@@ -962,23 +983,31 @@ header h1{margin-right:auto}
 
 <!-- PREMIUM PAYWALL (store apps only) -->
 <div id="paywall" class="modal" hidden>
-  <div class="sheet">
-    <h2>⭐ Clown Analyzer Premium</h2>
+  <div class="sheet pw-sheet">
+    <h2 id="pwTitle">Where do your games go wrong?</h2>
+    <div id="pwTeaser"></div>
     <ul class="pw-list">
-      <li>No ads after your game reviews</li>
-      <li>Supports development of new features</li>
+      <li><b>Insights</b> — accuracy by stage, slips per game, results by colour, time trouble</li>
+      <li><b>My games</b> — the openings you really play, and how they score</li>
+      <li><b>Due for practice</b> — reminders for the lines you learned</li>
+      <li>Keeps your last 300 reviews instead of 50</li>
+      <li>No ads</li>
     </ul>
     <div id="pwPackages"></div>
+    <p class="pw-cancel" id="pwCancel">Cancel anytime in your store account.</p>
     <div id="pwMsg" class="small" style="margin:8px 0;min-height:1em"></div>
     <button class="btn sec" id="pwRestore" style="width:100%">Restore purchases</button>
     <button class="btn sec" id="pwClose" style="width:100%">Not now</button>
-    <p class="small pw-legal">Payment is charged to your App Store / Google Play account. The subscription
+    <p class="small pw-legal">Game review stays free. Payment is charged to your App Store / Google Play account. A free trial,
+      where one is offered, turns into the paid subscription unless you cancel before it ends. The subscription
       renews automatically unless cancelled at least 24 hours before the end of the period; manage or
       cancel it in your store account settings.
       <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> ·
       <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a></p>
   </div>
 </div>
+<!-- WELCOME QUESTIONS (first launch of the store apps; Settings can reopen them) -->
+<div id="onb" class="modal onb" hidden><div class="sheet onb-sheet"><div class="onb-dots" id="onbDots"></div><div id="onbBody"></div></div></div>
 
 
 
@@ -997,6 +1026,18 @@ const SF_URL='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfi
 // local engine files; only file:// blocks local workers.
 let SF_MODE=(location.protocol==='file:')?'asm-cdn':'nnue-local';
 const IS_NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+/* Premium gate. Locked only inside the store apps, only once the store is really reachable and the user is not subscribed:
+   the website stays fully free, and an app without store keys locks nothing (nobody could buy it back). */
+let premiumLocked=()=>!!(IS_NATIVE&&window.NativeBridge&&NativeBridge.purchasesAvailable()&&!NativeBridge.isPremium());
+const isPremiumUser=()=>!!(IS_NATIVE&&window.NativeBridge&&NativeBridge.isPremium());
+function lockCard(why,title,sub){ return `<button class="lock-c" data-lock="${why}"><span class="lk">🔒</span><span class="lk-t"><b>${title}</b><small>${sub} · Premium</small></span><span class="hm-chev">›</span></button>`; }
+/* Welcome questions (goal, rating, how often): kept on this device only */
+const ONB_KEY='onb_v1';
+const ONB_LEVEL={new:[800,400],'800':[1000,1000],'1200':[1400,1400],'1600':[1800,1800]}; // answer → [first puzzle rating, bot level]
+const ONB_PZ={daily:5,weekly:3,rare:2};                                                  // answer → puzzles in the daily plan
+const ONB_GOAL={blunders:'stop blundering',opening:'learn an opening',endgame:'win more endgames',fun:'just have fun'};
+function onbLoad(){ try{ return JSON.parse(localStorage.getItem(ONB_KEY)||'null')||{}; }catch(e){ return {}; } }
+function dailyPz(){ return ONB_PZ[onbLoad().freq]||5; }
 function makeSF(){
   if(SF_MODE==='nnue-local'){
     try{ return new Worker('stockfish-19-lite-single.js'); }catch(e){ SF_MODE='wasm-local'; }
@@ -3369,7 +3410,8 @@ async function runReviewScan(){
   renderReview();
   gotoPly(0); // scan done — start reviewing from move 0
   saveToHistory();
-  if(window.NativeBridge)NativeBridge.showInterstitialIfDue(); // store apps, free tier only
+  if(pwFirstOfferDue())pwFirstOffer();                               // once, after the first review of your own game
+  else if(window.NativeBridge)NativeBridge.showInterstitialIfDue(); // store apps, free tier only
 }
 
 let accAnim={key:null,t0:0}; // count up once per review; a re-render mid-count continues where it was
@@ -3791,7 +3833,7 @@ document.getElementById('botStatus').addEventListener('click',e=>{
 });
 
 /* ---------- Review history (saved on this device) ---------- */
-const HIST_KEY='reviewHistory_v1', HIST_MAX=50;
+const HIST_KEY='reviewHistory_v1', HIST_MAX=50, HIST_MAX_PREMIUM=300;
 function loadHistory(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(e){ return []; } }
 function storeHistory(list){
   // drop the oldest entries until it fits the storage quota
@@ -3811,7 +3853,8 @@ function saveToHistory(){
     sans:currentPgn?null:fullHistory, meta:gameMeta, acc:reviewAccuracy,
     data:reviewData, evals:reviewEvals, pz:puzzleCands||[], me:currentMeSide, src:currentSource,
     id:currentGameId, flipped, depth:+document.getElementById('reviewDepth').value });
-  storeHistory(list.slice(0,HIST_MAX));
+  // free keeps the last 50, Premium 300; a list that is already longer (a subscription that ended) is never cut back
+  storeHistory(list.slice(0,isPremiumUser()?HIST_MAX_PREMIUM:Math.max(HIST_MAX,list.length-1)));
 }
 function openFromHistory(h){
   if(puzzleMode)document.getElementById('pzExit').click();
@@ -3907,7 +3950,7 @@ function renderHistory(){
   document.getElementById('stkCount').textContent=`(${Object.keys(stickerStore().got).length}/${STICKERS.length})`;
   if(histView==='fav'){ renderFavorites(favs); return; }
   if(histView==='stickers'){ renderStickers(); return; }
-  document.getElementById('histHint').textContent='Every game you review is saved on this device. Tap one to reopen its review instantly — no rescan. Tap ☆ to keep a game in Favorites.';
+  document.getElementById('histHint').textContent='Every game you review is saved on this device. Tap one to reopen its review instantly — no rescan. Tap ☆ to keep a game in Favorites.'+(premiumLocked()?' The last '+HIST_MAX+' reviews are kept; Premium keeps '+HIST_MAX_PREMIUM+'.':'');
   const favKeys=new Set(favs.map(f=>f.key));
   const list=loadHistory();
   const box=document.getElementById('histList');
@@ -3924,7 +3967,7 @@ function renderHistory(){
       const d=avg(recent)-avg(older);
       trend=` · last 5 vs previous 5: <b style="color:${d>=0?'var(--good)':'var(--bad)'}">${d>=0?'+':''}${d.toFixed(1)}%</b>`;
     }
-    stats.innerHTML=`Your average accuracy over ${all.length} games: <b style="color:${accColorOf(avg(all))}">${avg(all).toFixed(1)}%</b>${trend}`+insightsHtml(mine);
+    stats.innerHTML=`Your average accuracy over ${all.length} games: <b style="color:${accColorOf(avg(all))}">${avg(all).toFixed(1)}%</b>${trend}`+(premiumLocked()?lockCard('insights','Insights','Accuracy by stage, slips per game, results by colour'):insightsHtml(mine));
   } else stats.innerHTML=list.length?'':pawnzoNote('happy',PZ_EMPTY.history);
   box.innerHTML=list.map((h,i)=>{
     const m=h.meta||{};
@@ -4266,6 +4309,7 @@ function opDueHtml(){
   const done=opLearned(), seen=opSeen(), t=dayNum();
   const due=OP.rows.filter(r=>done[r.line]&&t-(seen[r.line]||0)>=OP_DUE_DAYS).sort((a,b)=>(seen[a.line]||0)-(seen[b.line]||0));
   if(!due.length)return '';
+  if(premiumLocked())return `<div style="margin-bottom:10px">${lockCard('due',due.length+' learned line'+(due.length>1?'s':'')+' due for practice','Reminders for the lines you learned')}</div>`;
   return `<div class="op-due"><div class="hm-k">Due for practice</div>${due.slice(0,3).map(r=>{ const ago=seen[r.line]?t-seen[r.line]+' days ago':'a while ago';
     return `<button class="dy-row" data-due="${esc(r.line)}" data-side="${done[r.line][0]}"><span><b>${esc(r.name)}</b><small>last clean run ${ago}</small></span><span class="hm-chev">›</span></button>`; }).join('')}${due.length>3?`<p class="small" style="margin:4px 0 2px">and ${due.length-3} more — they will show up here in turn.</p>`:''}</div>`;
 }
@@ -4588,6 +4632,7 @@ async function opMineFetch(){
   opMineBusy=false; if(OP&&curTab==='openings'&&!opView.fam&&!opMode)opRenderHome();
 }
 function opMineHtml(){
+  if(premiumLocked())return lockCard('mine','My games report','The openings you really play, and how they score for you');
   if(opMineBusy)return '<p class="small">Fetching your games…</p>';
   if(!ccGames.length){
     const has=document.getElementById('ccUserCc').value.trim()||document.getElementById('ccUserLi').value.trim();
@@ -4726,7 +4771,7 @@ document.querySelectorAll('#gamesSub button').forEach(b=>b.onclick=()=>switchTab
 
 /* ---------- Home ---------- */
 /* ---------- Daily plan: one review, five puzzles, one opening line. A streak for finishing all three. ---------- */
-const DAILY_KEY='daily_v1', DAILY_PZ=5;
+const DAILY_KEY='daily_v1';
 function dayNum(){ return Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5); } // local calendar day
 function dailyLoad(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(DAILY_KEY)||'null'); }catch(e){}
@@ -4736,11 +4781,11 @@ function dailyLoad(){
   if(d.last<t-1)d.streak=0; // a missed day ends the streak
   return d;
 }
-function dailyDone(d){ return !!(d.review&&d.pz>=DAILY_PZ&&d.op); }
+function dailyDone(d){ return !!(d.review&&d.pz>=dailyPz()&&d.op); }
 function dailyMark(what){
   try{
     const d=dailyLoad(), was=dailyDone(d);
-    if(what==='pz')d.pz=Math.min(DAILY_PZ,d.pz+1); else d[what]=1;
+    if(what==='pz')d.pz=Math.min(dailyPz(),d.pz+1); else d[what]=1;
     if(!was&&dailyDone(d)){
       d.streak=(d.last===d.day-1?d.streak:0)+1; d.last=d.day; d.best=Math.max(d.best||0,d.streak);
       setTimeout(()=>{ toast(`Daily plan done — ${d.streak} day${d.streak>1?'s':''} in a row`); funSound('chime'); },900);
@@ -4753,7 +4798,11 @@ function dailyHtml(fam){
   const d=dailyLoad(), done=dailyDone(d);
   const row=(ok,txt,go,extra)=>`<button class="dy-row${ok?' ok':''}" data-go="${go}"${extra||''}><i>${ok?'✓':''}</i><span>${txt}</span></button>`;
   return `<div class="hm-day"><div class="dy-head"><span class="hm-k">Today's plan</span><span class="dy-streak">${d.streak?'🔥 '+d.streak+' day'+(d.streak>1?'s':'')+' in a row':(d.best?'best run: '+d.best+' day'+(d.best>1?'s':''):'')}</span></div>
-    ${row(d.review,'Review one game','fetch')}${row(d.pz>=DAILY_PZ,`Solve ${DAILY_PZ} puzzles <small>${Math.min(d.pz,DAILY_PZ)} of ${DAILY_PZ}</small>`,'puzzles')}${row(d.op,'Practise one opening line','opening',` data-fam="${fam}"`)}
+    ${(()=>{ const N=dailyPz(), g=onbLoad().goal, R={review:row(d.review,'Review one game','fetch'),
+      pz:row(d.pz>=N,`Solve ${N} puzzles <small>${Math.min(d.pz,N)} of ${N}</small>`,'puzzles'),
+      op:row(d.op,'Practise one opening line','opening',` data-fam="${fam}"`)};
+      const order=g==='opening'?['op','review','pz']:g==='endgame'?['pz','review','op']:['review','pz','op']; // your goal goes first
+      return (ONB_GOAL[g]?`<div class="dy-goal">Your goal: ${ONB_GOAL[g]}</div>`:'')+order.map(k=>R[k]).join(''); })()}
     ${done?'<div class="dy-done">All done for today. See you tomorrow!</div>':''}</div>`;
 }
 function renderHome(){
@@ -4833,7 +4882,7 @@ function loadFromHash(){
 window.addEventListener('hashchange',()=>{ if(/[#&]g=/.test(location.hash))loadFromHash(); }); // a share link opened while the app is already running
 
 /* ---------- Backup / restore (everything the app keeps on this device) ---------- */
-const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','daily_v1','opSeen_v1','cc_user_cc','cc_user_li'];
+const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','daily_v1','opSeen_v1','onb_v1','cc_user_cc','cc_user_li'];
 let pendingBackup=null;
 function bkMsg(html){ document.getElementById('bkMsg').innerHTML=html; }
 function backupText(){
@@ -4919,20 +4968,47 @@ function refreshPremiumUi(){
   const btn=document.getElementById('premiumBtn');
   if(!window.NativeBridge||!NativeBridge.purchasesAvailable()){ btn.style.display='none'; return; }
   btn.style.display='';
-  btn.textContent=NativeBridge.isPremium()?'⭐ Premium':'⭐ Go ad-free';
+  btn.textContent=NativeBridge.isPremium()?'⭐ Premium':'⭐ Go Premium';
   refreshAdPrivacyLink();
+  premiumRerender();
 }
-async function openPaywall(){
+function premiumRerender(){ // locks appear or disappear on the screen that is open
+  try{ if(curTab==='history')renderHistory(); else if(curTab==='openings'&&OP&&!opView.fam&&!opView.line)opRenderHome(); }catch(e){}
+}
+const PW_TITLE={insights:'Where do your games go wrong?',mine:'Which openings really work for you?',due:'Keep the lines you learned',first:'Where do your games go wrong?'};
+function pwTeaserHtml(){ // the user's own numbers; nothing invented. The blurred bars are plain shapes, not hidden figures.
+  const mine=loadHistory().filter(h=>h.me&&h.acc&&h.acc[h.me]!=null);
+  const bars='<div class="pw-blur" aria-hidden="true"><div class="pw-bar" style="width:84%"></div><div class="pw-bar" style="width:61%"></div><div class="pw-bar" style="width:72%"></div></div>';
+  if(!mine.length)return `<div class="pw-tease"><div class="ins-n">Review one of your own games and your numbers appear here.</div>${bars}</div>`;
+  let rows='';
+  try{
+    const I=insightsData(mine), ph=I.ph.filter(p=>p.n>=5), worst=ph.slice().sort((a,b)=>a.s/a.n-b.s/b.n)[0];
+    if(worst){ const a=worst.s/worst.n; rows+=`<div class="ins-r"><span>${ph.length>1?'Your weakest stage: '+worst.t.toLowerCase():'Your accuracy, '+worst.t.toLowerCase()}</span><b style="color:${accColorOf(a)}">${a.toFixed(1)}%</b></div>`; }
+    const slips=BAD_ORDER.reduce((t,k)=>t+(I.bad[k]||0),0)/Math.max(1,I.games);
+    rows+=`<div class="ins-r"><span>Slips per game</span><b>${slips.toFixed(1)}</b></div>`;
+  }catch(e){}
+  return `<div class="pw-tease"><div class="hm-k">From your ${mine.length} reviewed game${mine.length>1?'s':''}</div>${rows}${bars}<div class="ins-n">The full breakdown is in Premium.</div></div>`;
+}
+async function openPaywall(why){
+  if(!window.NativeBridge)return;
   const pw=document.getElementById('paywall'), pk=document.getElementById('pwPackages'), msg=document.getElementById('pwMsg');
-  pw.hidden=false; msg.textContent='';
-  if(NativeBridge.isPremium()){
-    pk.innerHTML='<div class="small"><b>You’re Premium — thank you! ⭐</b><br>No ads after your reviews.</div>';
+  const prem=NativeBridge.isPremium();
+  pw.hidden=false; msg.textContent=''; pw.querySelector('.sheet').scrollTop=0;
+  document.getElementById('pwTitle').textContent=prem?'⭐ Clown Analyzer Premium':(PW_TITLE[why]||PW_TITLE.insights);
+  document.getElementById('pwTeaser').innerHTML=prem?'':pwTeaserHtml();
+  document.getElementById('pwCancel').style.display=prem?'none':'';
+  if(prem){
+    pk.innerHTML='<div class="small"><b>You’re Premium — thank you! ⭐</b><br>Insights, My games, practice reminders and the longer history are unlocked, and there are no ads.</div>';
     return;
   }
   pk.innerHTML='<div class="small">Loading…</div>';
-  const pkgs=await NativeBridge.getPackages(); // [{id,label,price}]
+  let pkgs=await NativeBridge.getPackages(); // [{id,label,price,type,amount,trial}] — prices and trials come from the store, never from this file
   if(!pkgs.length){ pk.innerHTML='<div class="small">Premium isn’t available right now — please try again later.</div>'; return; }
-  pk.innerHTML=pkgs.map((p,i)=>`<button class="btn pw-pkg" data-i="${i}">${esc(p.label)} · ${esc(p.price)}</button>`).join('');
+  const mo=pkgs.find(p=>p.type==='MONTHLY'), yr=pkgs.find(p=>p.type==='ANNUAL');
+  const save=mo&&yr&&mo.amount>0&&yr.amount>0?Math.round((1-yr.amount/(mo.amount*12))*100):0;
+  pkgs=pkgs.slice().sort((a,b)=>(b.type==='ANNUAL')-(a.type==='ANNUAL')); // yearly first
+  pk.innerHTML=pkgs.map((p,i)=>`<button class="btn pw-pkg${i?' sec':''}" data-i="${i}"><b>${p.trial?esc(p.trial)+', then ':''}${esc(p.price)}</b>${
+    p===yr&&save>=5?`<small>${save}% less than paying monthly for a year</small>`:(p.trial?'<small>Nothing is charged if you cancel during the trial</small>':'')}</button>`).join('');
   pk.querySelectorAll('.pw-pkg').forEach(b=>b.onclick=async()=>{
     msg.textContent='Opening the store…';
     const r=await NativeBridge.purchase(pkgs[+b.dataset.i].id);
@@ -4940,6 +5016,94 @@ async function openPaywall(){
     else msg.textContent=r.cancelled?'':('Purchase failed: '+(r.error||'unknown error'));
   });
 }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lock]'); if(b)openPaywall(b.dataset.lock); });
+/* The one unprompted offer: a few seconds after the first review of the user's own game, never before it */
+const PW_OFFER_KEY='pwOffer_v1';
+function pwFirstOfferDue(){
+  let seen=true; try{ seen=!!localStorage.getItem(PW_OFFER_KEY); }catch(e){}
+  return !seen&&premiumLocked()&&!!currentMeSide&&currentSource!=='bot';
+}
+function pwFirstOffer(){
+  const key=gameKey();
+  setTimeout(()=>{
+    if(!pwFirstOfferDue()||puzzleMode||gameKey()!==key||document.querySelector('.modal:not([hidden])'))return; // not the moment: try again after a later review
+    try{ localStorage.setItem(PW_OFFER_KEY,'1'); }catch(e){}
+    openPaywall('first');
+  },6000);
+}
+
+/* ---------- Welcome questions ---------- */
+const ONB_Q=[
+  ['goal','What do you want most?','Your daily plan puts it first.',[['blunders','Stop blundering'],['opening','Learn an opening'],['endgame','Win more endgames'],['fun','Just have fun']]],
+  ['rating','Your rating, roughly?','',[['new','New to chess'],['800','800 – 1200'],['1200','1200 – 1600'],['1600','1600 and up']]],
+  ['freq','How often do you play?','It sets the size of your daily plan.',[['daily','Every day'],['weekly','A few times a week'],['rare','Now and then']]]];
+let onbStep=0, onbAns={}, onbRedo=false;
+let onbWanted=()=>{ // first launch of a store app with nothing on the device yet
+  if(!IS_NATIVE)return false;
+  try{ if(localStorage.getItem(ONB_KEY)||localStorage.getItem('cc_user_cc')||localStorage.getItem('cc_user_li'))return false; }catch(e){ return false; }
+  return !loadHistory().length&&!pzProfile().games;
+};
+function onbOpen(redo){
+  onbRedo=!!redo; onbStep=0; onbAns=redo?Object.assign({},onbLoad()):{}; delete onbAns.done;
+  document.getElementById('onb').hidden=false; onbRender();
+}
+function onbSteps(){ return onbRedo?ONB_Q.length:ONB_Q.length+1; }
+function onbRender(){
+  const n=onbSteps(), body=document.getElementById('onbBody');
+  document.getElementById('onbDots').innerHTML=Array.from({length:n},(_,i)=>`<i${i<=onbStep?' class="on"':''}></i>`).join('');
+  if(onbStep<ONB_Q.length){
+    const [key,q,sub,opts]=ONB_Q[onbStep];
+    const note=key==='rating'?(pzProfile().games?'It sets the level of the bot.':'It sets the level of your puzzles and of the bot.'):sub;
+    body.innerHTML=`<h2>${q}</h2><p class="small">${note}</p>${opts.map(([v,l])=>`<button class="onb-opt${onbAns[key]===v?' on':''}" data-v="${v}">${l}</button>`).join('')}
+      <div class="onb-foot"><button data-onb="back">${onbStep?'‹ Back':''}</button><button data-onb="skip">${onbRedo&&onbStep===ONB_Q.length-1?'Done':'Skip'}</button></div>`;
+  } else {
+    body.innerHTML=`<h2>Now your first review</h2><p class="small">It is free. Type your Chess.com username and pick one of your games.</p>
+      <input class="onb-in" type="text" id="onbUser" placeholder="Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" data-onb="cc" style="width:100%;margin:0">Get my free review</button>
+      <div class="onb-links"><button data-onb="lichess">Lichess instead</button><button data-onb="pgn">Paste a PGN</button><button data-onb="famous">Try a famous game</button><button data-onb="bot">Play the bot</button></div>
+      <div class="onb-foot"><button data-onb="back">‹ Back</button><button data-onb="close">Skip for now</button></div>`;
+    const u=document.getElementById('onbUser'); u.onkeydown=e=>{ if(e.key==='Enter')onbFinish('cc'); };
+  }
+}
+function onbNext(){ onbStep++; if(onbStep>=onbSteps())onbFinish('close'); else onbRender(); }
+function onbBack(){ if(onbStep>0){ onbStep--; onbRender(); } else onbFinish('close'); }
+function onbApply(){
+  const before=onbLoad(), a=Object.assign({},onbAns,{done:1});
+  try{ localStorage.setItem(ONB_KEY,JSON.stringify(a)); }catch(e){}
+  const lv=ONB_LEVEL[a.rating];
+  if(lv){
+    const p=pzProfile();
+    if(!p.games){ p.rating=lv[0]; try{ localStorage.setItem(PZ_PROFILE,JSON.stringify(p)); }catch(e){} } // never overwrite a rating that was earned
+    document.getElementById('botElo').value=String(lv[1]);
+  }
+  const th=document.getElementById('pzTheme'); // "win more endgames" starts the puzzles on endgames; changing the goal gives the theme back
+  const setTheme=v=>{ th.value=v; try{ localStorage.setItem('pzTheme',th.value); }catch(e){} };
+  if(a.goal==='endgame'&&before.goal!=='endgame')setTheme('endgame');
+  else if(a.goal!=='endgame'&&before.goal==='endgame'&&th.value==='endgame')setTheme(th.options[0].value);
+  renderHome();
+}
+function onbFinish(how){
+  if(how==='cc'){
+    const v=(document.getElementById('onbUser')||{}).value; if(!v||!v.trim()){ document.getElementById('onbUser').focus(); toast('Type your Chess.com username first'); return; }
+    document.getElementById('ccUserCc').value=v.trim();
+  }
+  onbApply(); document.getElementById('onb').hidden=true;
+  if(how==='cc'){ switchTab('chesscom'); document.getElementById('ccFetch').click(); }
+  else if(how==='lichess'||how==='pgn')goImport(how);
+  else if(how==='famous')tryFamousGame();
+  else if(how==='bot'){ switchTab('play'); const b=document.querySelector('.bot-box'); if(b)b.scrollIntoView({block:'center'}); }
+  else if(onbRedo)toast('Saved. Your plan and the bot level follow your answers.');
+}
+document.getElementById('onb').onclick=e=>{
+  const o=e.target.closest('.onb-opt');
+  if(o){ onbAns[ONB_Q[onbStep][0]]=o.dataset.v; o.parentNode.querySelectorAll('.onb-opt').forEach(x=>x.classList.toggle('on',x===o)); setTimeout(onbNext,160); return; }
+  const b=e.target.closest('[data-onb]'); if(!b)return;
+  const k=b.dataset.onb;
+  if(k==='back')onbBack(); else if(k==='skip')onbNext(); else onbFinish(k);
+};
+document.getElementById('onbRedo').onclick=()=>{ document.getElementById('settings').hidden=true; onbOpen(true); };
+(()=>{ const lv=ONB_LEVEL[onbLoad().rating]; if(lv)document.getElementById('botElo').value=String(lv[1]); })(); // bot level from the answers
+if(onbWanted())onbOpen(false);
 /* ⚙ Settings sheet */
 function renderSettings(){
   const set=document.getElementById('settings'); if(set.hidden)return;
@@ -4990,6 +5154,7 @@ document.getElementById('adPrivacy').onclick=e=>{ e.preventDefault(); if(window.
 window.addEventListener('native-back',()=>{
   const pw=document.getElementById('paywall');
   if(!pw.hidden){ pw.hidden=true; return; }
+  if(!document.getElementById('onb').hidden){ onbBack(); return; }
   const st=document.getElementById('settings');
   if(!st.hidden){ st.hidden=true; return; }
   if(puzzleMode){ document.getElementById('pzExit').click(); return; }
