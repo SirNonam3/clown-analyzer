@@ -347,6 +347,10 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
 .op-mv span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .op-mv i{font-style:normal;font-size:10.5px;color:var(--muted);opacity:.8}
 .op-mv.op-more{grid-template-columns:1fr;justify-items:center}
+.wdl{display:inline-flex;width:54px;height:7px;border-radius:99px;overflow:hidden;background:#3a3a44;border:1px solid var(--border);vertical-align:middle}
+.wdl u{display:block;height:100%;text-decoration:none} .wdl u:nth-child(1){background:#f1f1f1} .wdl u:nth-child(2){background:#8b8b96} .wdl u:nth-child(3){flex:1;background:#1c1c22}
+.op-st{display:inline-flex;align-items:center;gap:6px;min-width:92px;justify-content:flex-end;opacity:1!important;font-size:11px!important;font-variant-numeric:tabular-nums}
+.op-here{display:flex;align-items:center;gap:8px;margin:2px 0 6px} .op-here .wdl{width:70px;flex:none} .op-src{margin-top:6px;opacity:.8;font-size:11px}
 .op-vh{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
 .op-vh input{flex:1;padding:7px 10px!important}
 .op-prog{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0 8px}
@@ -4283,23 +4287,48 @@ function opCurHtml(){ // the selected line: its moves (tap to jump) and what you
     <div class="moves op-moves">${row.sans.map((s,i)=>(i%2?'':`<span class="op-no">${i/2+1}.</span>`)+`<span class="mv${live&&ply===i+1?' cur':''}" data-ply="${i+1}">${s}</span>`).join(' ')}</div>
     <div class="row op-act"><button class="btn sec" data-watch="1">▶ Watch</button>${btn(side)}${btn(side==='w'?'b':'w')}</div>`;
 }
+/* Opening statistics: how often each book move was played and how those games ended.
+   opstats.json is built once from a month of public Lichess games (see its "src"); loaded on first use. */
+let OP_STATS=null, opStatsLoad=null;
+function ensureOpStats(){
+  if(OP_STATS||opStatsLoad)return;
+  opStatsLoad=fetch('opstats.json').then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.t){ OP_STATS=d; opRefresh(); } }).catch(()=>{});
+}
+function opStatAt(sans){ // [whiteWins, draws, blackWins] for a book position, or null
+  if(!OP_STATS)return null;
+  let t=OP_STATS.t, e=null;
+  for(const s of sans){ e=t&&t[s]; if(!e)return null; t=e[3]; }
+  return e;
+}
+function opStatN(e){ return e?e[0]+e[1]+e[2]:0; }
+function opFmtN(n){ return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n); }
+function opWdlBar(e){ const n=opStatN(e); if(!n)return '';
+  const w=e[0]/n*100, d=e[1]/n*100;
+  return `<em class="wdl" title="White wins ${w.toFixed(0)}% · draw ${d.toFixed(0)}% · Black wins ${(100-w-d).toFixed(0)}%"><u style="width:${w.toFixed(1)}%"></u><u style="width:${d.toFixed(1)}%"></u><u></u></em>`; }
 function opExplorerHtml(){ // named continuations from whatever is on the board
   if(!OP||puzzleMode||startFen)return '';
   const sans=game.history().map(opStrip), nd=opNodeAt(sans), det=sans.length?detectOpening(sans):null;
-  const kids=nd?Object.entries(nd.c).sort((a,b)=>b[1].k-a[1].k):[];
+  ensureOpStats();
+  const here=sans.length?opStatAt(sans):null, hereN=sans.length?opStatN(here):(OP_STATS?OP_STATS.games:0);
+  const kst=san=>opStatAt(sans.concat(san));
+  const kids=nd?Object.entries(nd.c).sort((a,b)=>(opStatN(kst(b[0]))-opStatN(kst(a[0])))||(b[1].k-a[1].k)):[];
   const pre=(Math.floor(sans.length/2)+1)+(sans.length%2?'…':'.');
   let h=`<div class="op-exp"><div class="op-exp-h"><span class="small">On the board</span> <b>${sans.length?(det?esc(det.name):'Unnamed position'):'Starting position'}</b>${det&&det.eco?` <span class="op-eco">${det.eco}</span>`:''}</div>`;
   if(!kids.length) h+=`<div class="small">${nd?'That is the end of this book line.':'Out of book — no named opening continues from here.'}</div>`;
   else {
     const cap=opView.more?kids.length:6;
-    h+=`<div class="small op-exp-t">Book moves from here</div><div class="op-next">`+kids.slice(0,cap).map(([san,ch])=>{
+    if(here){ const n=opStatN(here), w=here[0]/n*100, d=here[1]/n*100;
+      h+=`<div class="op-here">${opWdlBar(here)}<span class="small">White wins <b>${w.toFixed(0)}%</b> · draw <b>${d.toFixed(0)}%</b> · Black wins <b>${(100-w-d).toFixed(0)}%</b> in ${opFmtN(n)} games</span></div>`; }
+    h+=`<div class="small op-exp-t">Book moves from here${OP_STATS?' — how often each is played, and how those games end':''}</div><div class="op-next">`+kids.slice(0,cap).map(([san,ch])=>{
+      const st=kst(san), stN=opStatN(st);
       const lb=opNodeLabel(ch); let nm=lb.name;
       if(det&&nm===det.name)nm=lb.own?nm:'';
       else if(det&&(nm.startsWith(det.name+': ')||nm.startsWith(det.name+', ')))nm=nm.slice(det.name.length+2);
       if(!lb.own)nm=nm?nm+' lines':(ch.k>1?'several lines':'');
-      return `<button class="op-mv" data-san="${san}"><b>${pre}${san}</b><span>${esc(nm)}</span><i>${ch.k} line${ch.k>1?'s':''}</i></button>`; }).join('')+
+      return `<button class="op-mv" data-san="${san}"><b>${pre}${san}</b><span>${esc(nm)}</span>${stN&&hereN?`<i class="op-st">${opWdlBar(st)}${stN/hereN>=0.01?(stN/hereN*100).toFixed(0)+'%':'<1%'}</i>`:`<i>${OP_STATS?'rare':ch.k+' line'+(ch.k>1?'s':'')}</i>`}</button>`; }).join('')+
       (kids.length>cap?`<button class="op-mv op-more" data-more="1"><span>+ ${kids.length-cap} more moves</span></button>`:'')+`</div>`;
   }
+  if(OP_STATS&&kids.length)h+=`<div class="op-src small">Numbers from ${opFmtN(OP_STATS.games)} rated Lichess games, June 2015 — club players, all speeds.</div>`;
   return h+'</div>';
 }
 function opRenderVarList(){
