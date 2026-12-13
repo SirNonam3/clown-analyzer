@@ -412,6 +412,13 @@ body[data-tab=home] #returnGame,body[data-tab=chesscom] #returnGame,body[data-ta
   padding:12px 14px;color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .12s;min-width:0}
 .hm-card:hover{border-color:var(--accent);transform:translateY(-1px)}
 .hm-card.hot{border-color:var(--accent)}
+.hm-day{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:10px 12px 6px;margin:10px 0}
+.dy-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px} .dy-streak{font-size:12px;color:var(--muted);font-weight:600}
+.dy-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:none;border-top:1px solid var(--border);color:var(--text);font-family:inherit;font-size:14px;text-align:left;cursor:pointer;padding:4px 0}
+.dy-head+.dy-row{border-top:none}
+.dy-row i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;color:#fff}
+.dy-row.ok i{background:var(--good,#3fae5a);border-color:var(--good,#3fae5a)} .dy-row.ok span{color:var(--muted);text-decoration:line-through}
+.dy-row small{color:var(--muted);margin-left:6px;text-decoration:none;display:inline-block} .dy-done{font-size:13px;font-weight:600;padding:6px 0 4px;border-top:1px solid var(--border)}
 .hm-card>div{flex:1;min-width:0}
 .hm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hm-k{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
@@ -2151,6 +2158,7 @@ function pzShowResult(kind){ // kind: 'win' | 'loss' | 'shown'
     funSound('chime'); neonBurstAt(boardEl,110);
     if(pm.rated&&pzNewBest){ setTimeout(()=>neonBurstAt(boardEl,170),450); pzNewBest=false; }
   }
+  dailyMark('pz');
   try{ stickersAfterPuzzle(kind==='win'&&pm.themes.some(t=>/^mate/.test(t))); }catch(e){ console.warn('stickers',e); }
   document.getElementById('pzResult').innerHTML=`<div class="pz-result ${kind==='win'?'win':'loss'}">
     <div class="pz-res-head">${head} ${delta}</div>
@@ -3241,6 +3249,7 @@ document.getElementById('runReview').onclick=async()=>{
   say(); sp.hidden=false; const talk=setInterval(say,2600);
   try{ await runReviewScan(); } finally{ reviewRunning=false; clearInterval(talk); sp.hidden=true; }
   try{ stickersAfterReview(); }catch(e){ console.warn('stickers',e); } // achievements for your own games
+  if(reviewData&&reviewAccuracy)dailyMark('review');
 };
 async function runReviewScan(){
   const depth=+document.getElementById('reviewDepth').value;
@@ -3918,6 +3927,7 @@ const STK_ICON={ // 24×24 white line icons
   tent:'<path d="M3 20h18L12 5z"/><path d="M12 5V2.5l3 1.2-3 1.2"/><path d="M10 20l2-5 2 5"/>',
   bang:'<text x="12" y="17.5" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="15" fill="#fff" stroke="none">!!</text>',
   tophat:'<path d="M7 17V6.5h10V17"/><path d="M3.5 17.5h17"/><path d="M7 13.5h10"/>',
+  week:'<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9 15l2 2 4-4"/>',
   nonose:'<circle cx="12" cy="12" r="6.5"/><path d="M5 19L19 5"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="#fff"/>',
   rope:'<path d="M2.5 15c3-2 6-2 9.5 0s6.5 2 9.5 0"/><circle cx="12" cy="7.5" r="2"/><path d="M12 9.5v4M8.5 11.5h7"/>',
@@ -3949,6 +3959,7 @@ const STICKERS=[
   ['legend','trophy','Puzzle Legend','Solve 500 puzzles','Five hundred puzzles. They\'ll write songs about you.',1,(s,p)=>[p.solved,500]],
   ['mountain','mountain','Mountaineer','Reach a 1800 puzzle rating','1800 puzzle rating — the view up here is great.',0,(s,p)=>[p.rating,1800]],
   ['mate','king','Mate Maker','Solve 25 checkmate puzzles','25 checkmates delivered. Kings fear you.',0,s=>[s.mates,25]],
+  ['week','week','Seven Shows','Finish the daily plan 7 days in a row','A full week of shows. The crowd knows your name.',0,null],
   ['superfan','heart','Superfan','Star 5 favourite games','Five favourite games. You\'ve got taste.',0,(s,p,f)=>[f,5]],
 ];
 const STK_KEY='stickers_v1';
@@ -4447,6 +4458,7 @@ function opFinish(){
   if(clean){ const st=opLearned(), cur=st[om.row.line]||'';
     if(!cur.includes(om.side)){ st[om.row.line]=(cur+om.side).split('').sort().reverse().join('');
       try{ localStorage.setItem(OP_LEARNED,JSON.stringify(st)); }catch(e){} } }
+  dailyMark('op');
   sfx('promote'); if(window.NativeBridge)NativeBridge.haptic('success');
   opPaintProgress();
   opStatus(clean?'🎉 <b>Line complete</b> — not a single slip.':`✓ <b>Line complete</b> — ${om.miss} slip${om.miss===1?'':'s'}${om.hints?`, ${om.hints} hint${om.hints===1?'':'s'}`:''}.`);
@@ -4647,6 +4659,37 @@ document.getElementById('reviewEmpty').onclick=e=>{
 document.querySelectorAll('#gamesSub button').forEach(b=>b.onclick=()=>switchTab(b.dataset.sub));
 
 /* ---------- Home ---------- */
+/* ---------- Daily plan: one review, five puzzles, one opening line. A streak for finishing all three. ---------- */
+const DAILY_KEY='daily_v1', DAILY_PZ=5;
+function dayNum(){ return Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5); } // local calendar day
+function dailyLoad(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(DAILY_KEY)||'null'); }catch(e){}
+  if(!d||typeof d!=='object')d={day:0,review:0,pz:0,op:0,streak:0,best:0,last:0};
+  const t=dayNum();
+  if(d.day!==t){ d.day=t; d.review=0; d.pz=0; d.op=0; }
+  if(d.last<t-1)d.streak=0; // a missed day ends the streak
+  return d;
+}
+function dailyDone(d){ return !!(d.review&&d.pz>=DAILY_PZ&&d.op); }
+function dailyMark(what){
+  try{
+    const d=dailyLoad(), was=dailyDone(d);
+    if(what==='pz')d.pz=Math.min(DAILY_PZ,d.pz+1); else d[what]=1;
+    if(!was&&dailyDone(d)){
+      d.streak=(d.last===d.day-1?d.streak:0)+1; d.last=d.day; d.best=Math.max(d.best||0,d.streak);
+      setTimeout(()=>{ toast(`Daily plan done — ${d.streak} day${d.streak>1?'s':''} in a row`); funSound('chime'); },900);
+      if(d.streak>=7)setTimeout(()=>unlockSticker(stickerStore(),'week'),1600);
+    }
+    localStorage.setItem(DAILY_KEY,JSON.stringify(d));
+  }catch(e){ console.warn('daily',e); }
+}
+function dailyHtml(fam){
+  const d=dailyLoad(), done=dailyDone(d);
+  const row=(ok,txt,go,extra)=>`<button class="dy-row${ok?' ok':''}" data-go="${go}"${extra||''}><i>${ok?'✓':''}</i><span>${txt}</span></button>`;
+  return `<div class="hm-day"><div class="dy-head"><span class="hm-k">Today's plan</span><span class="dy-streak">${d.streak?'🔥 '+d.streak+' day'+(d.streak>1?'s':'')+' in a row':(d.best?'best run: '+d.best+' day'+(d.best>1?'s':''):'')}</span></div>
+    ${row(d.review,'Review one game','fetch')}${row(d.pz>=DAILY_PZ,`Solve ${DAILY_PZ} puzzles <small>${Math.min(d.pz,DAILY_PZ)} of ${DAILY_PZ}</small>`,'puzzles')}${row(d.op,'Practise one opening line','opening',` data-fam="${fam}"`)}
+    ${done?'<div class="dy-done">All done for today. See you tomorrow!</div>':''}</div>`;
+}
 function renderHome(){
   const box=document.getElementById('homeBox'), list=loadHistory(), pz=pzProfile(), esc2=esc;
   const saved=document.getElementById('ccUserCc').value.trim()||document.getElementById('ccUserLi').value.trim();
@@ -4668,9 +4711,9 @@ function renderHome(){
       <div class="hm-links"><button data-go="lichess">Lichess instead</button><button data-go="pgn">Paste a PGN</button><button data-go="famous">Try a famous game</button></div></div>`;
   }
   box.innerHTML=pawnzoNote('happy',list.length?'Welcome back. The ring is ready when you are.':(saved?'Your seat is saved. Shall we look at a game?':'Step right up! Give me a username and I will tell you how the show went.'))+top+
-    `<div class="hm-row">
+    dailyHtml(esc2(op[0]))+`<div class="hm-row">
       <button class="hm-card" data-go="puzzles"><div><div class="hm-k">Puzzle rating</div><div class="hm-v">${pz.rating}</div><div class="hm-s">${pz.solved} solved</div></div></button>
-      <button class="hm-card" data-go="puzzles"><div><div class="hm-k">Streak</div><div class="hm-v">🔥 ${pz.streak}</div><div class="hm-s">best ${pz.best}</div></div></button>
+      <button class="hm-card" data-go="puzzles"><div><div class="hm-k">Puzzle streak</div><div class="hm-v">🔥 ${pz.streak}</div><div class="hm-s">best ${pz.best}</div></div></button>
     </div>
     <button class="hm-card" data-go="opening" data-fam="${esc2(op[0])}"><div><div class="hm-k">Opening of the day</div><div class="hm-t">${esc2(op[0])}</div><div class="hm-s">${esc2(op[2])}</div></div><span class="hm-chev">›</span></button>
     <button class="hm-card" data-go="stickers"><div><div class="hm-k">Stickers</div><div class="hm-t">${got} of ${total} collected</div><div class="hm-bar"><i style="width:${(got/total*100).toFixed(0)}%"></i></div></div><span class="hm-chev">›</span></button>`;
@@ -4724,7 +4767,7 @@ function loadFromHash(){
 window.addEventListener('hashchange',()=>{ if(/[#&]g=/.test(location.hash))loadFromHash(); }); // a share link opened while the app is already running
 
 /* ---------- Backup / restore (everything the app keeps on this device) ---------- */
-const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','cc_user_cc','cc_user_li'];
+const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','daily_v1','cc_user_cc','cc_user_li'];
 let pendingBackup=null;
 function bkMsg(html){ document.getElementById('bkMsg').innerHTML=html; }
 function backupText(){
