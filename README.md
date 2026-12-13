@@ -13,6 +13,7 @@ Free chess game analysis — on the web, Android and iOS. How many Clown moves d
 - **Accuracy % and estimated Elo** for both players, eval graph, key moments, best & worst moves
 - **Opening names** from the full Lichess opening database (3,865 lines) + deep cached Lichess cloud evals
 - **Openings** — browse 150 opening families and 3,865 named lines, explore the book moves from any position, watch a line, then practise it as White or Black
+- **“Why” for every reviewed move** — a plain sentence built from the engine lines: what the move allows, what was better, what it cost
 - **Home screen** with your last review, puzzle rating, opening of the day and stickers; five tabs (Home · Games · Puzzles · Openings · Board)
 - **Share a game as a link** (the moves travel in the link itself — no server), **backup / restore** of everything stored on the device, touch drawing of arrows
 - **History** — every review is saved on your device; reopen instantly, track your accuracy trend

@@ -351,6 +351,7 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(22px,env(
 .eng-gear:hover{color:var(--text);background:var(--field)}
 .eng-gear svg{width:18px;height:18px}
 #judgeText{margin-top:4px} #judgeText:empty{display:none}
+#judgeText.why{line-height:1.45;color:var(--text)}
 body:not([data-tab=play]):not([data-tab=review]) #analysisBox{display:none}
 body[data-tab=home] .nav,body[data-tab=chesscom] .nav,body[data-tab=history] .nav,
 body[data-tab=home] #returnGame,body[data-tab=chesscom] #returnGame,body[data-tab=history] #returnGame{display:none!important}
@@ -414,6 +415,23 @@ body[data-tab=home] #returnGame,body[data-tab=chesscom] #returnGame,body[data-ta
   #tab-review.active>#reviewList{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding-right:4px}
   #reviewTop .acc-box{margin-top:8px}
 }
+/* short laptop screens: a compact summary, so the move list keeps most of the panel */
+@media(min-width:981px) and (max-height:860px){
+  #reviewTop .acc-box{padding:6px 10px;margin-bottom:6px}
+  #reviewTop .acc-title{display:none}
+  #reviewTop .acc-cell{display:flex;align-items:center;justify-content:center;gap:10px}
+  #reviewTop .acc-ring{width:52px;height:52px;margin:0}
+  #reviewTop .ar-txt b{font-size:13.5px} #reviewTop .ar-txt small{font-size:9px}
+  #reviewTop .acc-ring+.acc-elo{margin-top:0}
+  #reviewTop .graph-box{margin-bottom:6px} #reviewTop .graph-box svg{height:60px}
+}
+/* tablets and narrow windows: no board on list screens; in a review it stays in view at half height */
+@media(min-width:641px) and (max-width:980px){
+  body[data-tab=home] .stage,body[data-tab=chesscom] .stage,body[data-tab=history] .stage{display:none}
+  .left{--bsize:min(92vw, 60vh)}
+  body[data-tab=review] .stage{position:sticky;top:var(--hdr);z-index:40;align-self:stretch;justify-content:center;margin:0 -18px;background:var(--bg);padding:8px 0;box-shadow:0 6px 14px -8px #000c}
+  body[data-tab=review] .left{--bsize:min(92vw, 44vh)}
+}
 /* phones */
 @media(max-width:640px){
   :root{--mh:calc(49px + max(12px, env(safe-area-inset-top)))}
@@ -425,6 +443,8 @@ body[data-tab=home] #returnGame,body[data-tab=chesscom] #returnGame,body[data-ta
   body[data-tab=review] .stage{position:sticky;top:var(--mh);z-index:40;align-self:stretch;width:auto;margin:-10px -10px 0;padding:8px 10px;
     background:var(--bg);box-shadow:0 6px 14px -8px #000c}
   body[data-tab=review] .left{--bsize:min(calc(100vw - 52px), 36vh)}
+  /* the "why" line sits in the pinned stage: two lines, tap for the rest */
+  #judgeText.why:not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* step buttons: always in reach, just above the tab bar */
   .nav{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:59;margin:0;padding:6px 8px;gap:6px;
     background:var(--navbar-bg);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
@@ -2286,6 +2306,7 @@ function gotoPly(n){
   document.getElementById('moveList').innerHTML=renderMoveSpans(full,ply);
   bindMoveSpans(document.getElementById('moveList'));
   highlightReview();
+  showWhy(n);
   triggerAnalysis();
   pawnzoReactToPly(n,prevPly); // brilliant → celebration, Clown move → honk
   opRefresh();
@@ -2332,6 +2353,7 @@ function switchTab(name){
   if(name==='history')renderHistory();
   if(name==='chesscom')refreshCcStars();
   if(name==='home')renderHome();
+  { const jt=document.getElementById('judgeText'); if(jt&&jt.classList.contains('why')){ jt.textContent=''; jt.classList.remove('why','open'); } if(name==='review'&&loadedMode)showWhy(ply); } // the why line belongs to the review
   if(name==='review')syncReviewEmpty();
   if(phoneMq.matches)window.scrollTo(0,0);
 }
@@ -3251,7 +3273,8 @@ async function runReviewScan(){
       endgame: mi.nonPawn<=ENDGAME_NONPAWN,
       evalPrevMover: i>0 ? sign*evals[i-1] : null,              // before the opponent's last move
       oppErred: i>0 && !!reviewData[i-1] && OPP_ERRORS.includes(reviewData[i-1].cat)});
-    reviewData[i]={cat, cl:Math.round(cl), moverWhite, to:verbose[i].to};
+    reviewData[i]={cat, cl:Math.round(cl), moverWhite, to:verbose[i].to,
+      bm:bestUci[i]||null, rp:bestUci[i+1]||null, gap:Math.round(gapWl)}; // bm/rp/gap feed the "why" sentence only
     (moverWhite?accsW:accsB).push(moveAcc(wb,wa));
   }
   // game accuracy = blend of mean and harmonic mean (lichess-style) — blunders weigh heavily
@@ -3471,6 +3494,93 @@ function highlightReview(){
   }
   document.querySelectorAll('#reviewList .mv').forEach(s=>s.classList.toggle('cur',+s.dataset.ply===ply));
 }
+
+/* ---------- "Why" — one plain sentence for the move on the board ----------
+   Read-only: built from what the scan already has (label, evals, best move, best reply).
+   Every claim is checked on the board with chess.js, and nothing here can change a label.
+   Mate is only ever called "forced mate" — the eval for it is a marker, not a number. */
+const WHY_PIECE={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+const WHY_T={
+  mate:'Checkmate.', book:'A known opening move.',
+  brilliantMate:'A sacrifice that works: it forces mate.', brilliant:'A sacrifice that works: material is given up and the position is still clearly ahead.',
+  only:'The only good move in the position, and it was found.', punish:'The one move that punishes the mistake before it.', great:'The engine\'s top choice at a critical moment.',
+  bestTake:(p,sq)=>`The engine's top choice: it takes the ${p} on ${sq} for free.`, bestWin:(p,f)=>`The engine's top choice: it wins the ${p} for a ${f}.`,
+  bestMate:'The engine\'s top choice: it keeps a forced mate.', best:'The engine\'s top choice.',
+  fine:'A fine move.', fineBut:b=>`A fine move. ${b} was a touch better.`,
+  allowsMateNow:r=>`Allows ${r}, checkmate.`, allowsMate:r=>`Allows a forced mate, starting with ${r}.`, allowsMateBare:'Allows a forced mate.',
+  putsFree:(p,sq,r)=>`Puts the ${p} on ${sq} where ${r} takes it for free.`, putsWin:(p,sq,r,f)=>`Puts the ${p} on ${sq} where ${r} wins it for a ${f}.`,
+  leavesFree:(p,sq,r)=>`Lets ${r} take the ${p} on ${sq} for free.`, leavesWin:(p,r,f)=>`Lets ${r} win the ${p} for a ${f}.`,
+  reply:r=>`The strongest answer is ${r}.`,
+  wasMate:b=>`${b} was checkmate.`, keptMate:b=>`${b} kept a forced mate.`, tookFree:(b,p,sq)=>`${b} would have taken the ${p} on ${sq} for free.`,
+  wonFor:(b,p,f)=>`${b} would have won the ${p} for a ${f}.`, better:b=>`${b} was the better move.`,
+  before:{winning:S=>S+' was winning',better:S=>S+' was better',equal:()=>'the game was level',worse:S=>S+' was worse',losing:S=>S+' was losing'},
+  after:{winning:S=>S+' is winning',better:S=>S+' is only a little better',equal:()=>'it is level',worse:S=>S+' is worse',losing:S=>S+' is losing'},
+  swing:(a,b)=>`Before it ${a}; now ${b}.`,
+};
+function whyState(w){ return w>=70?'winning':w>=57?'better':w>43?'equal':w>30?'worse':'losing'; }
+function whyUci(g,uci){ // the legal move a UCI string stands for in position g (g is left as it was), or null
+  if(!uci||uci.length<4)return null;
+  let m=null; try{ m=g.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'}); }catch(e){}
+  if(m)g.undo(); return m;
+}
+function whyWins(g,m){ // capture m in position g: a piece that cannot be taken back ("for free"), or a bigger piece for a smaller one — otherwise null
+  if(!m||!m.captured||m.flags.includes('e'))return null;
+  g.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
+  const recapture=g.moves({verbose:true}).some(x=>x.to===m.to); g.undo();
+  if(!recapture)return {piece:WHY_PIECE[m.captured],free:true};
+  if(PVAL[m.captured]>PVAL[m.piece])return {piece:WHY_PIECE[m.captured],free:false,by:WHY_PIECE[m.piece]};
+  return null;
+}
+function explainMove(i){
+  const d=reviewData&&reviewData[i]; if(!d||!fullHistory||i>=fullHistory.length)return '';
+  const g=new Chess(); if(startFen)g.load(startFen);
+  for(let k=0;k<i;k++)if(!g.move(fullHistory[k]))return '';
+  const B=m=>'<b>'+m.san+'</b>';
+  const best=whyUci(g,d.bm), bestWin=whyWins(g,best);
+  const played=whyUci(g,null)||g.moves({verbose:true}).find(m=>m.san===fullHistory[i])||null, playedWin=whyWins(g,played);
+  const mv=g.move(fullHistory[i]); if(!mv)return '';
+  if(g.in_checkmate())return WHY_T.mate;
+  const ev=reviewEvals||[], haveEv=typeof ev[i]==='number'&&typeof ev[i+1]==='number';
+  const sign=d.moverWhite?1:-1, eb=haveEv?sign*ev[i]:0, ea=haveEv?sign*ev[i+1]:0;
+  const S=d.moverWhite?'White':'Black';
+  switch(d.cat){
+    case 'book': return WHY_T.book;
+    case 'brilliant': return haveEv&&ea>=90000?WHY_T.brilliantMate:WHY_T.brilliant;
+    case 'great': return typeof d.gap!=='number'?WHY_T.great:(d.gap>=14&&ea>=-50?WHY_T.only:WHY_T.punish);
+    case 'best':
+      if(playedWin)return playedWin.free?WHY_T.bestTake(playedWin.piece,mv.to):WHY_T.bestWin(playedWin.piece,playedWin.by);
+      return haveEv&&ea>=90000?WHY_T.bestMate:WHY_T.best;
+    case 'excellent': case 'good': return best&&best.san!==mv.san?WHY_T.fineBut(B(best)):WHY_T.fine;
+  }
+  // Strange / Bad / Miss / Clown: what the move allows, what was better, what it cost
+  const out=[];
+  const reply=whyUci(g,d.rp), replyWin=whyWins(g,reply);
+  if(haveEv&&ea<=-90000) out.push(reply?(reply.san.includes('#')?WHY_T.allowsMateNow(B(reply)):WHY_T.allowsMate(B(reply))):WHY_T.allowsMateBare);
+  else if(replyWin && !(reply.to===mv.to && mv.captured && PVAL[mv.captured]>=PVAL[reply.captured])){ // not when it is simply the second half of a trade
+    const own=reply.to===mv.to; // the piece that just moved is the one that gets taken
+    out.push(own ? (replyWin.free?WHY_T.putsFree(replyWin.piece,mv.to,B(reply)):WHY_T.putsWin(replyWin.piece,mv.to,B(reply),replyWin.by))
+                 : (replyWin.free?WHY_T.leavesFree(replyWin.piece,reply.to,B(reply)):WHY_T.leavesWin(replyWin.piece,B(reply),replyWin.by)));
+  }
+  else if(reply&&d.cat!=='inaccuracy'&&d.cat!=='miss') out.push(WHY_T.reply(B(reply)));
+  if(best&&best.san!==mv.san){
+    if(best.san.includes('#'))out.push(WHY_T.wasMate(B(best)));
+    else if(haveEv&&eb>=90000)out.push(WHY_T.keptMate(B(best)));
+    else if(bestWin)out.push(bestWin.free?WHY_T.tookFree(B(best),bestWin.piece,best.to):WHY_T.wonFor(B(best),bestWin.piece,bestWin.by));
+    else out.push(WHY_T.better(B(best)));
+  }
+  if(haveEv){ const a=whyState(winPct(eb)), b=whyState(winPct(ea)); if(a!==b)out.push(WHY_T.swing(WHY_T.before[a](S),WHY_T.after[b](S))); }
+  return out.join(' ');
+}
+function showWhy(n){ // called on every step through a loaded game; silent unless this game has been reviewed
+  const jt=document.getElementById('judgeText'); if(!jt)return;
+  jt.classList.remove('why','open');
+  const d=(curTab==='review'&&!puzzleMode&&reviewData&&n>0)?reviewData[n-1]:null; if(!d||!CATS[d.cat])return;
+  let why=''; try{ why=explainMove(n-1); }catch(e){}
+  const i=n-1, no=startFen?'':(Math.floor(i/2)+1)+(i%2?'… ':'. ');
+  jt.innerHTML=`<b>${no}${esc(fullHistory[i])}</b> ${rsBadge(CATS[d.cat])} ${CATS[d.cat].label}${why?' — '+why:''}`;
+  jt.classList.add('why');
+}
+document.getElementById('judgeText').addEventListener('click',e=>{ const t=e.currentTarget; if(t.classList.contains('why'))t.classList.toggle('open'); });
 
 /* ---------- Review history (saved on this device) ---------- */
 const HIST_KEY='reviewHistory_v1', HIST_MAX=50;
@@ -4359,12 +4469,14 @@ function loadFromHash(){
   const g=new Chess();
   for(const s of sans){ if(!/^[A-Za-z0-9=\-]{2,8}$/.test(s)||!g.move(s,{sloppy:true}))return false; }
   if(!loadGameFromPgn(g.pgn()))return false;
-  if(/[#&]o=b/.test(location.hash)){ flipped=true; render(); paintEvalBar(); }
+  { const fb=/[#&]o=b/.test(location.hash); if(fb!==flipped){ flipped=fb; render(); paintEvalBar(); } }
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   switchTab('review');
   whenEngineReady(()=>document.getElementById('runReview').click());
   return true;
 }
+
+window.addEventListener('hashchange',()=>{ if(/[#&]g=/.test(location.hash))loadFromHash(); }); // a share link opened while the app is already running
 
 /* ---------- Backup / restore (everything the app keeps on this device) ---------- */
 const BACKUP_KEYS=['uiPrefs_v1','favGames_v1','reviewHistory_v1','pzProfile_v1','pzSeen_v1','pzTheme','pzDiff','stickers_v1','arrowCount','opLearned_v1','cc_user_cc','cc_user_li'];
