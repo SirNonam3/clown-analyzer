@@ -1388,7 +1388,9 @@ function tryMove(from,to,noAnim){
   const matLead=moverW?mi.w-mi.b:mi.b-mi.w;
   // the previous move on this board (the opponent's), if we judged it
   const prevJ=(lastLiveJudge&&lastLiveJudge.fenAfter===fenBefore)?lastLiveJudge:null;
-  if(made.san.includes('#')){ // mate delivered: no need to wait for the engine
+  const bookMove=OP&&!startFen&&document.getElementById('tab-openings').classList.contains('active')&&opNodeAt(game.history().map(opStrip));
+  if(bookMove){ setTimeout(()=>showJudge(made.san,made.to,'book'),0); }
+  else if(made.san.includes('#')){ // mate delivered: no need to wait for the engine
     const sac=isSacrifice(game.fen(),made.color,made.to,capVal);
     const competitive=matLead<3;
     setTimeout(()=>showJudge(made.san,made.to,(sac&&competitive)?'brilliant':'best'),0);
@@ -3731,7 +3733,7 @@ function opBuild(db){
     const ecos=f.rows.map(r=>r.eco).sort();
     f.eco=ecos[0]===ecos[ecos.length-1]?ecos[0]:ecos[0]+'–'+ecos[ecos.length-1];
     const pop=OP_POPULAR.find(p=>p[0]===f.name);
-    f.side=pop?pop[1]:/Defense|Countergambit/.test(f.name)?'b':'w';
+    f.side=pop?pop[1]:f.base.length%2?'w':'b';
     f.blurb=pop?pop[2]:'';
   }
   OP={root,fams,rows};
@@ -3743,6 +3745,17 @@ function opNodeName(nd){ // the node's own name, or the nearest named line below
   let q=[nd];
   while(q.length){ const nx=[]; for(const x of q){ if(x.row)return nd.nm=x.row.name; for(const k in x.c)nx.push(x.c[k]); } q=nx; }
   return '';
+}
+function opNodeLabel(nd){ // {name, own}: its own name, or the part of the name all lines below it share
+  if(nd.row)return {name:nd.row.name,own:true};
+  if(nd.cn===undefined){
+    const names=[]; let q=[nd];
+    while(q.length){ const nx=[]; for(const x of q){ if(x.row)names.push(x.row.name); for(const k in x.c)nx.push(x.c[k]); } q=nx; }
+    const seg=n=>n.split(/: |, /); let pre=seg(names[0]||'');
+    for(const n of names){ const p=seg(n); let i=0; while(i<pre.length&&i<p.length&&pre[i]===p[i])i++; pre=pre.slice(0,i); if(!pre.length)break; }
+    nd.cn=pre.length?pre[0]+(pre.length>1?': '+pre.slice(1).join(', '):''):'';
+  }
+  return {name:nd.cn,own:false};
 }
 function opRow(){ return OP&&opView.line?OP.rows.find(r=>r.line===opView.line)||null:null; }
 function opMini(sans){ // thumbnail of the position after the moves
@@ -3805,7 +3818,7 @@ function opCurHtml(){ // the selected line: its moves (tap to jump) and what you
   const row=opRow(); if(!row)return '';
   const live=fullHistory&&excursionPly===null&&fullHistory.join(' ')===row.line;
   const done=opLearned()[row.line]||'', side=row.fam.side;
-  const btn=s=>`<button class="btn${s===side?'':' sec'}" data-prac="${s}">${done.includes(s)?'✓ ':''}Practise as ${s==='w'?'White':'Black'}</button>`;
+  const btn=s=>row.n<2&&s==='b'?'':`<button class="btn${s===side||row.n<2?'':' sec'}" data-prac="${s}">${done.includes(s)?'✓ ':''}Practise as ${s==='w'?'White':'Black'}</button>`;
   return `<div class="op-cur-t"><b>${esc(row.name)}</b> <span class="op-eco">${row.eco}</span></div>
     <div class="moves op-moves">${row.sans.map((s,i)=>(i%2?'':`<span class="op-no">${i/2+1}.</span>`)+`<span class="mv${live&&ply===i+1?' cur':''}" data-ply="${i+1}">${s}</span>`).join(' ')}</div>
     <div class="row op-act"><button class="btn sec" data-watch="1">▶ Watch</button>${btn(side)}${btn(side==='w'?'b':'w')}</div>`;
@@ -3820,8 +3833,11 @@ function opExplorerHtml(){ // named continuations from whatever is on the board
   else {
     const cap=opView.more?kids.length:6;
     h+=`<div class="small op-exp-t">Book moves from here</div><div class="op-next">`+kids.slice(0,cap).map(([san,ch])=>{
-      let nm=opNodeName(ch); if(det&&(nm.startsWith(det.name+': ')||nm.startsWith(det.name+', ')))nm=nm.slice(det.name.length+2);
-      return `<button class="op-mv" data-san="${san}"><b>${pre}${san}</b><span>${ch.row?'':'→ '}${esc(nm)}</span><i>${ch.k}</i></button>`; }).join('')+
+      const lb=opNodeLabel(ch); let nm=lb.name;
+      if(det&&nm===det.name)nm=lb.own?nm:'';
+      else if(det&&(nm.startsWith(det.name+': ')||nm.startsWith(det.name+', ')))nm=nm.slice(det.name.length+2);
+      if(!lb.own)nm=nm?nm+' lines':(ch.k>1?'several lines':'');
+      return `<button class="op-mv" data-san="${san}"><b>${pre}${san}</b><span>${esc(nm)}</span><i>${ch.k} line${ch.k>1?'s':''}</i></button>`; }).join('')+
       (kids.length>cap?`<button class="op-mv op-more" data-more="1"><span>+ ${kids.length-cap} more moves</span></button>`:'')+`</div>`;
   }
   return h+'</div>';
@@ -3924,6 +3940,7 @@ function opPrompt(){
 }
 function opStartPractice(side,row){
   row=row||opRow(); if(!row)return;
+  if(row.n<2)side='w'; // a one-move line has nothing for Black to play
   clearInterval(opWatchT); opWatchT=null;
   if(puzzleMode)document.getElementById('pzExit').click();
   opView.line=row.line; opView.fam=row.fam.name;
@@ -3959,7 +3976,7 @@ function openingTry(mv,noAnim){
     pzBadge={sq:mv.to,ok:false,fresh:true};
     render(); if(tmp){ sfxFor(tmp); if(!noAnim)animateMoveObj(tmp,false); }
     const nd=opNodeAt(om.sans.slice(0,om.idx)), alt=nd&&nd.c[tried];
-    opStatus(alt?`✗ <b>${esc(tried)}</b> is book too (${esc(opNodeName(alt))}) — but this line plays something else.`
+    opStatus(alt?`✗ <b>${esc(tried)}</b> is book too${opNodeLabel(alt).name?` (${esc(opNodeLabel(alt).name)})`:''} — but this line plays something else.`
                :`✗ <b>${esc(tried)}</b> is not the book move here — try again.`);
     if(window.NativeBridge)NativeBridge.haptic('error');
     setTimeout(()=>{
